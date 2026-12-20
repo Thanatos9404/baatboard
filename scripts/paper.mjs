@@ -1,3 +1,4 @@
+import { stamp } from './paper-lock.mjs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
@@ -46,6 +47,7 @@ try {
   })
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length
   assert.equal(pages, 1, 'A4 overflow. Keep both languages on one sheet.')
+  if (!process.argv[2]) stamp(process.cwd())
   console.log('Printed one bilingual A4 sheet, ' + pdf.length + ' bytes')
 } finally {
   await browser.close()

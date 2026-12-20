@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaatBoard vocabulary review"
+  short_description: "Check pictures, Hindi, English, print and recordings"
+  default_prompt: "Use $board-vocabulary to review changes to BaatBoard phrases and report what needs checking before release."

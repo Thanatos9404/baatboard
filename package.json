@@ -10,12 +10,13 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs",
     "build": "npm run typecheck && vite build && node scripts/offline.mjs",
     "preview": "vite preview",
     "check": "npm test && npm run build",
     "e2e": "node scripts/browser.mjs",
-    "paper": "node scripts/paper.mjs"
+    "paper": "node scripts/paper.mjs",
+    "vocabulary": "node .agents/skills/board-vocabulary/scripts/check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
