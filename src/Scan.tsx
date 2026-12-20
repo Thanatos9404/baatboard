@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { alphabetNames, displayRow, printableKey, type Spelling } from './spelling'
 import { ownLimit } from './catalog'
 import {
@@ -131,13 +131,19 @@ function optionName(option: Option, lang: Session['lang']) {
 }
 
 export function SwitchBar({ ui }: { ui: Session }) {
-  const { s, lang, hit, send } = ui
+  const { s, lang, hit, send, pressing, setPressing } = ui
+  const contact = useRef<{ id: number; state: Session['s']; released: boolean } | null>(null)
+  function cancel(id: number) {
+    if (contact.current?.id !== id) return
+    contact.current = null
+    setPressing(false)
+  }
   const copy = t(lang),
     option = current(s)
   if (s.mode !== 'switch' || s.page.at === 'setup' || !option) return null
   return (
     <div className="switch-wrap">
-      {!s.paused && (
+      {!s.paused && !pressing && (
         <div
           className="beat"
           aria-hidden
@@ -147,7 +153,36 @@ export function SwitchBar({ ui }: { ui: Session }) {
         </div>
       )}
       <div className="switch-bar">
-        <button className="action switch-target" data-switch="choose" onClick={() => hit('tap')}>
+        <button
+          className="action switch-target"
+          data-switch="choose"
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return
+            contact.current = { id: e.pointerId, state: s, released: false }
+            setPressing(true)
+          }}
+          onPointerCancel={(e) => cancel(e.pointerId)}
+          onPointerLeave={(e) => {
+            if (!contact.current?.released) cancel(e.pointerId)
+          }}
+          onPointerUp={(e) => {
+            if (contact.current?.id !== e.pointerId) return
+            const r = e.currentTarget.getBoundingClientRect()
+            // Touch may retain implicit pointer capture after a drag away.
+            if (e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom)
+              return cancel(e.pointerId)
+            contact.current.released = true
+            setPressing(false)
+          }}
+          onClick={(e) => {
+            const tap = contact.current
+            contact.current = null
+            setPressing(false)
+            // Keyboard / assistive activation has no pointer sequence.
+            // Discard a stale release after blur, a new page or a concurrent tick.
+            if (e.detail === 0 || (tap?.released && tap.state === s)) hit('tap')
+          }}
+        >
           {s.paused ? (
             <>
               <PlayIcon aria-hidden />

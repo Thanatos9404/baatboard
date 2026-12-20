@@ -68,6 +68,7 @@ export function useSession() {
   const [lang, setLang] = useState<Lang>(() => (location.hash === '#hi' ? 'hi' : 'en'))
   const [panel, setPanel] = useState<Panel>(null)
   const [flipped, setFlipped] = useState(false)
+  const [pressing, setPressing] = useState(false)
   const [guarded, setGuarded] = useState(false)
   const { playing, play, stop } = useVoice()
   const guard = useRef(new PressGuard())
@@ -76,6 +77,7 @@ export function useSession() {
   useLayoutEffect(() => {
     guard.current.enter(performance.now())
     setGuarded(false)
+    setPressing(false)
     setFlipped(false)
     stop()
   }, [page, stop])
@@ -139,11 +141,13 @@ export function useSession() {
     [s, send, play, page],
   )
 
-  useEffect(() => {
-    if (!isScanning(s) || panel) return
+  // Freeze the scan while a finger is on the target. Selection still happens
+  // on release, so dragging away can cancel. Restart with a full interval.
+  useLayoutEffect(() => {
+    if (!isScanning(s) || panel || pressing) return
     const timer = window.setTimeout(() => dispatch({ type: 'tick' }), s.speed * 1000)
     return () => window.clearTimeout(timer)
-  }, [s, panel])
+  }, [s, panel, pressing])
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
       if (panel || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
@@ -153,7 +157,7 @@ export function useSession() {
       }
       if (s.mode === 'switch' && page.at !== 'setup' && e.key === ' ') {
         e.preventDefault()
-        hit('key', e.repeat)
+        if (!pressing) hit('key', e.repeat)
       } else if (e.key === 'Escape') {
         if (s.mode !== 'touch' && page.at !== 'setup') send({ type: 'pause' })
         else if ('msg' in page) send({ type: 'command', name: 'clear' })
@@ -169,9 +173,10 @@ export function useSession() {
       window.removeEventListener('keydown', keydown)
       window.removeEventListener('keyup', release)
     }
-  }, [hit, panel, send, s.mode, page])
+  }, [hit, panel, send, s.mode, page, pressing])
   useEffect(() => {
     function pause() {
+      setPressing(false)
       guard.current.release()
       guard.current.enter(performance.now())
       stop()
@@ -209,6 +214,8 @@ export function useSession() {
     play,
     playing,
     hit,
+    pressing,
+    setPressing,
     flipped,
     flip: () => setFlipped(!flipped),
     panel,

@@ -1266,3 +1266,141 @@ html:has(.running) {
     display: none;
   }
 }
+
+/* A switch user may have no way to scroll. Leave the message, word, or
+   pictured group fully above the choice bar on short, wide screens.
+   Pause brings the language and mode controls back into view. */
+@media screen and (max-height: 520px) and (min-width: 480px) {
+  .running:not(:has(.pause-view)) .site-head {
+    display: none;
+  }
+  .running .workflow {
+    padding-top: 0.42rem;
+  }
+  .running .tools {
+    position: static;
+    padding-block: 0;
+    margin: 0 0 0.28rem;
+  }
+  .running .tools .plain,
+  .running .message-top .plain {
+    flex-direction: row;
+    max-width: none;
+    font-size: 0.9rem;
+    padding: 0.2rem 0.48rem;
+    min-height: 40px;
+  }
+  .running .urgent .quick-tile {
+    min-height: 45px;
+    padding: 0.24rem 0.54rem;
+  }
+  .running .message-top {
+    margin-bottom: 0.25rem;
+  }
+  .running .message-top h1,
+  .running .scanner h1 {
+    font-size: 1.28rem;
+  }
+  .running .readout,
+  .running .scan-hero {
+    flex-direction: row;
+    padding: 0.48rem 0.73rem;
+    gap: 0.87rem;
+    min-height: 0;
+    margin-block: 0.32rem;
+    border-radius: 15px;
+  }
+  .running .readout > .picture,
+  .running .choice-hero > .picture {
+    width: clamp(68px, 26vh, 115px);
+  }
+  .running .readout > .quick-icon {
+    font-size: 2.25rem;
+  }
+  .running .speech-line + .speech-line {
+    padding-top: 0.26rem;
+    margin-top: 0.26rem;
+  }
+  .running .speech-line strong,
+  .running .own {
+    font-size: 1.32rem;
+  }
+  .running .speech-line + .speech-line strong {
+    font-size: 1.2rem;
+  }
+  .running .speech-line .play {
+    min-height: 44px;
+    min-width: 48px;
+    padding: 0.52rem;
+  }
+  .running .speech-line .play span {
+    display: none;
+  }
+  .running .scan-hero:has(.group-icon) {
+    flex-direction: column;
+    gap: 0.21rem;
+  }
+  .running .group-icon {
+    gap: 0.7rem;
+  }
+  .running .group-icon .pair-text {
+    flex-direction: row;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .running .group-icon .pair-text strong {
+    font-size: 1.28rem;
+  }
+  .running .group-icon .pair-text > span {
+    font-size: 1.05rem;
+  }
+  .running .group-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+  .running .group-preview {
+    display: flex;
+    gap: 0.3rem;
+    padding-top: 0.19rem;
+  }
+  .running .group-preview > div {
+    font-size: 0.82rem;
+    line-height: 1.15;
+    gap: 0.12rem;
+  }
+  .running .group-preview .picture {
+    width: clamp(36px, 12.5vh, 54px);
+  }
+  .running .choice-hero {
+    flex-direction: row;
+    gap: 1rem;
+    min-height: 0;
+  }
+  .running .choice-hero .pair-text strong {
+    font-size: 1.65rem;
+  }
+  .running .choice-hero .pair-text > span {
+    font-size: 1.21rem;
+  }
+  .running .notice {
+    margin-block: 0.18rem;
+    padding-block: 0.24rem;
+  }
+  .running .speller {
+    margin: 0.2rem auto;
+  }
+  .running .draft,
+  .running .spell-focus {
+    margin: 0.32rem auto;
+    padding: 0.48rem;
+    min-height: 0;
+    font-size: 1.35rem;
+  }
+  .running .spell-focus strong {
+    font-size: 1.52rem;
+  }
+  .running .instruction {
+    margin: 0.5rem auto;
+    font-size: 1rem;
+  }
+}
