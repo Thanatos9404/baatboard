@@ -47,16 +47,37 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-async function complete() {
-  if (!(await caches.has(name))) return false
-  const cache = await caches.open(name)
+async function absent(cache) {
   const urls = new Set((await cache.keys()).map((request) => request.url))
-  return paths.every((path) => urls.has(absolute(path)))
+  return paths.filter((path) => !urls.has(absolute(path)))
+}
+
+// A browser can evict a rarely opened file, including the paper fallback.
+// Restore only missing files from this exact build. Never replace a good
+// entry with a newer version while someone is using the board.
+let repairing
+async function complete(online) {
+  const cache = await caches.open(name)
+  const missing = await absent(cache)
+  if (!missing.length) return true
+  if (!online) return false
+  if (!repairing) {
+    repairing = (async () => {
+      for (const path of missing) {
+        const response = await verified(path)
+        await cache.put(absolute(path), response)
+      }
+    })().finally(() => {
+      repairing = undefined
+    })
+  }
+  await repairing
+  return (await absent(cache)).length === 0
 }
 self.addEventListener('message', (event) => {
   if (event.data?.type !== 'BAAT_STATUS' || !event.ports[0]) return
   event.waitUntil(
-    complete()
+    complete(event.data.online === true)
       .catch(() => false)
       .then((ok) => {
         event.ports[0].postMessage({ complete: ok })

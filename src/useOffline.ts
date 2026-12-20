@@ -43,7 +43,7 @@ export function useOffline() {
                 : 'offline',
         )
       }
-      controller.postMessage({ type: 'BAAT_STATUS' }, [channel.port2])
+      controller.postMessage({ type: 'BAAT_STATUS', online: navigator.onLine }, [channel.port2])
     }
     async function install() {
       try {
@@ -60,7 +60,9 @@ export function useOffline() {
         watch()
         check()
       } catch {
-        update('unavailable')
+        // Registration can fail offline while the current worker still serves a full copy.
+        if (worker.controller) check()
+        else update('unavailable')
       }
     }
     worker.addEventListener('controllerchange', check)

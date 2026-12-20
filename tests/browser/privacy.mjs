@@ -151,3 +151,41 @@ export async function coldAudio({ browser, origin }) {
     await isolated.close()
   }
 }
+
+// Imitate eviction of an asset that is only used later, away from the
+// initial route. Reopening online should repair the complete static set.
+export async function repair({ page: p, fence, context }) {
+  const ready = () => p.locator('[data-offline=ready]').waitFor({ timeout: 12000 })
+  await ready()
+  const drop = await p.evaluate(async () => {
+    const [name] = await caches.keys()
+    const c = await caches.open(name)
+    const size = (await c.keys()).length
+    const deleted = await c.delete('/board.pdf')
+    return { size, deleted }
+  })
+  assert.ok(drop.deleted)
+  await p.reload({ waitUntil: 'load' })
+  await p.locator('[data-offline=ready], [data-offline=unavailable]').waitFor()
+  assert.equal(
+    await p.locator('[data-offline]').getAttribute('data-offline'),
+    'ready',
+    'Online recovery must also restore the paper fallback',
+  )
+  await ready()
+  fence.closed = true
+  await context.setOffline(true)
+  try {
+    const restored = await p.evaluate(async () => {
+      const [name] = await caches.keys()
+      const c = await caches.open(name)
+      const result = await fetch('/board.pdf')
+      return { size: (await c.keys()).length, signature: await (await result.blob()).slice(0, 5).text() }
+    })
+    assert.deepEqual(restored, { size: drop.size, signature: '%PDF-' })
+    return { removed: 'board.pdf', recoveredWithoutOpening: true, disconnectedRead: true }
+  } finally {
+    fence.closed = false
+    await context.setOffline(false)
+  }
+}

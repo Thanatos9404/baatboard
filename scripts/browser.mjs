@@ -3,10 +3,10 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { touch, partner, oneSwitch, offline } from '../tests/browser/journeys.mjs'
-import { privacy, unavailable, coldAudio } from '../tests/browser/privacy.mjs'
+import { privacy, unavailable, coldAudio, repair } from '../tests/browser/privacy.mjs'
 import { changeRelease, upgrade } from '../tests/browser/upgrade.mjs'
 import { layout, accessibility } from '../tests/browser/access.mjs'
-import { longPress, landscape } from '../tests/browser/switch.mjs'
+import { longPress, landscape, startWithSpace, tapSwitch } from '../tests/browser/switch.mjs'
 import { portable } from '../tests/browser/file.mjs'
 import { canary, pathFor } from '../tests/browser/support.mjs'
 
@@ -18,9 +18,12 @@ const suites = {
   oneSwitch,
   longPress,
   landscape,
+  startWithSpace,
+  tapSwitch,
   offline,
   privacy,
   unavailable,
+  repair,
   coldAudio,
   layout,
   accessibility,
@@ -66,7 +69,7 @@ async function run(engine) {
     for (const [name, test] of Object.entries(suites)) {
       if (only && !only.includes(name)) continue
       if (
-        (!server && ['unavailable', 'upgrade', 'portable'].includes(name)) ||
+        (!server && ['unavailable', 'repair', 'upgrade', 'portable'].includes(name)) ||
         (name === 'upgrade' && engine !== 'chromium')
       )
         continue
@@ -80,6 +83,7 @@ async function run(engine) {
       const context = await browser.newContext({
         viewport: { width: 1280, height: 720 },
         reducedMotion: 'reduce',
+        hasTouch: name === 'tapSwitch',
       })
       const page = await context.newPage()
       page.setDefaultTimeout(9500)
