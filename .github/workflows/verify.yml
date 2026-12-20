@@ -33,8 +33,8 @@ jobs:
       - run: npm run format:check
       - run: npm run check
       - run: npx --no-install playwright install --with-deps ${{ matrix.engine }}
-      - name: Start a virtual audio output for headless Firefox
-        if: matrix.engine == 'firefox'
+      - name: Start a virtual audio output for headless Firefox and WebKit
+        if: matrix.engine == 'firefox' || matrix.engine == 'webkit'
         run: |
           sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
           pulseaudio --start --exit-idle-time=-1

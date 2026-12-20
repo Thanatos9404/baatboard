@@ -26,9 +26,9 @@ export async function walkthrough({ page: p, origin, requests }) {
   const video = p.locator('video')
   await video.evaluate(async (v) => {
     // Reading the transcript may have scrolled the film off screen.
-    // Some engines suspend muted video that is outside the viewport.
+    // Keep playback visible and test the movie with sound enabled.
     v.scrollIntoView({ block: 'center' })
-    v.muted = true
+    v.muted = false
     const lang = Array.from(v.textTracks).find((t) => t.language === 'hi')
     lang.mode = 'showing'
     await Promise.race([
@@ -41,7 +41,7 @@ export async function walkthrough({ page: p, origin, requests }) {
       () => {
         const v = document.querySelector('video')
         const lang = Array.from(v.textTracks).find((t) => t.language === 'hi')
-        return v.currentTime > 0.2 && lang?.cues?.length === 30
+        return v.currentTime > 1 && lang?.cues?.length === 30
       },
       null,
       { timeout: 16000 },
@@ -56,7 +56,26 @@ export async function walkthrough({ page: p, origin, requests }) {
       error: v.error?.message,
       tracks: [...v.textTracks].map((t) => [t.language, t.mode, t.cues?.length]),
     }))
-    throw Error('Expected video progress and 30 Hindi captions. ' + JSON.stringify(info))
+    // Keep the failed playback as a failure. Probe the alternative file on
+    // its own to distinguish a codec problem from a silent runner.
+    const other = await video.evaluate(async (v) => {
+      const extension = v.currentSrc.endsWith('.mp4') ? 'webm' : 'mp4'
+      v.pause()
+      v.src = '/demo/BaatBoard-demo.' + extension
+      try {
+        await Promise.race([
+          v.play(),
+          new Promise((_, reject) => setTimeout(() => reject(Error('timeout')), 5000)),
+        ])
+        await new Promise((resolve) => setTimeout(resolve, 2600))
+        return { extension, time: v.currentTime, state: v.readyState }
+      } catch (e) {
+        return { extension, error: e.name }
+      }
+    })
+    throw Error(
+      'Expected playback beyond one second with 30 Hindi captions. ' + JSON.stringify({ info, other }),
+    )
   }
   const result = await video.evaluate((v) => {
     v.pause()
