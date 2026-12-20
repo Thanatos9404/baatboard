@@ -1,0 +1,22 @@
+{
+  "name":"BaatBoard · English and Hindi communication board",
+  "short_name":"BaatBoard",
+  "description":"Say, check and correct a message with someone nearby.",
+  "start_url":"/",
+  "id":"/",
+  "scope":"/",
+  "lang":"en",
+  "display":"standalone",
+  "background_color":"#fffdf8",
+  "theme_color":"#fffdf8",
+  "shortcuts":[
+    {"name":"हिन्दी में खोलें","url":"/#hi"},
+    {"name":"Try a practice round","url":"/#practice"},
+    {"name":"One switch with Space","url":"/#switch"}
+  ],
+  "icons":[
+    {"src":"/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"/mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

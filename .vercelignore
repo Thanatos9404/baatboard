@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+.tmp/
+.local/
+test-results/
+coverage/
+public/audio.bin
+docs/media/
+.github/
+**/*.log
+**/.env*
+**/.DS_Store

@@ -8,4 +8,6 @@ BaatBoard lets someone who cannot speak tell a person beside them what they mean
 - Prefer a small pure state transition over UI-specific shortcuts. Add a regression case before a fix. Check touch, keyboard, 320 CSS px reflow, high zoom, language switching, offline reload and the paper fallback whenever relevant.
 - Use the repository's local checks and existing dependencies. Document the exact checks run and what was unavailable. Keep private logs, credentials, participant correspondence and unpublished recordings out of this repository.
 
+For a change to the message set, use the [board-vocabulary skill](.agents/skills/board-vocabulary/SKILL.md) and run `npm run vocabulary`. It checks the matching speech file and print source. Keep an independent expectation for the five quick responses and inspect moves against the previous catalog.
+
 Before shipping, verify a clean install, smoke-test the actual published build without signing in, and check that the offline indicator corresponds to a complete cache. Do not replace a real test with a count in a document.

@@ -1,0 +1,232 @@
+{
+  "blanket-en.mp3": {
+    "sha256": "7f32b7bc1e93a90f34411af69195167f834e90e71559bc6d9cc64cc90628642c",
+    "text": "I need a blanket.",
+    "voice": "af_heart"
+  },
+  "blanket-hi.mp3": {
+    "sha256": "c7d6812e4682efec92f5b09479646383932578a70cdfbdf6d1fc4472c0d17585",
+    "text": "मुझे कंबल चाहिए।",
+    "voice": "hf_alpha"
+  },
+  "cold-en.mp3": {
+    "sha256": "1280b4eeb32a368293a92c5204bea21d2a457f1cd2901c3662eb22adf3ad36d4",
+    "text": "I feel cold.",
+    "voice": "af_heart"
+  },
+  "cold-hi.mp3": {
+    "sha256": "9524950f9d63adbee646bde57553f0a39243d24c0d5c60045cac0b6062094ddd",
+    "text": "मुझे ठंड लग रही है।",
+    "voice": "hf_alpha"
+  },
+  "family-en.mp3": {
+    "sha256": "a9f37679093b61caadaba70cb592ec22bef645422fce84fd16706d6a9313e6ec",
+    "text": "Please call my family.",
+    "voice": "af_heart"
+  },
+  "family-hi.mp3": {
+    "sha256": "a0e6ce4f511361971cc48b4b94764b306076cad393f54edcf04c2c7cadbc0073",
+    "text": "मेरे घरवालों को फ़ोन कीजिए।",
+    "voice": "hf_alpha"
+  },
+  "help-en.mp3": {
+    "sha256": "d2cfa7fff8530a96592fd4f2724d4698ee6bdbcbb77f1b7b52474b335fb05e24",
+    "text": "I need help now.",
+    "voice": "af_heart"
+  },
+  "help-hi.mp3": {
+    "sha256": "b27a847f59c2f03c85ef739a49fb4fe1ff609ca8fb4d8bd13e653e39b772dae4",
+    "text": "मुझे अभी मदद चाहिए।",
+    "voice": "hf_alpha"
+  },
+  "hot-en.mp3": {
+    "sha256": "d81f3f93dafe6cbd78084b96a5c5cbe3ddc51b0a38a2615b7e6aefeb481266e9",
+    "text": "I feel hot.",
+    "voice": "af_heart"
+  },
+  "hot-hi.mp3": {
+    "sha256": "3e1d5e15925f6ed1e6cd71741f158373ec9ae11cac894f06937ad228e600422a",
+    "text": "मुझे गर्मी लग रही है।",
+    "voice": "hf_alpha"
+  },
+  "interpreter-en.mp3": {
+    "sha256": "a8c0c0f1a0f7f6a7e5e64087a1d8d6ee7abad592108fb6cad2d107325c75ce98",
+    "text": "I need an interpreter.",
+    "voice": "af_heart"
+  },
+  "interpreter-hi.mp3": {
+    "sha256": "1e9b982b191fca7c79fe54a04d3c22c0dda3c4d99885f43d5029d31506abd1a5",
+    "text": "मुझे दुभाषिया चाहिए।",
+    "voice": "hf_alpha"
+  },
+  "nausea-en.mp3": {
+    "sha256": "4deaa3164a2d3cba415ce0ad7ee81280cd88cdf6b0faa1152440b7237e1db7a2",
+    "text": "I feel like throwing up.",
+    "voice": "af_heart"
+  },
+  "nausea-hi.mp3": {
+    "sha256": "dd30e488b751f71a918652c0d4ffb678fe1ab2b75a3deae66d9512e949e4772a",
+    "text": "मुझे उल्टी जैसा लग रहा है।",
+    "voice": "hf_alpha"
+  },
+  "no-en.mp3": {
+    "sha256": "4833d91016093d59d86c2971c6ce5b4d46cd641f79f1a55eca12422b54977685",
+    "text": "No.",
+    "voice": "af_heart"
+  },
+  "no-hi.mp3": {
+    "sha256": "4c2d927fd5bf9d2e692b4d4f1c93e7ae8af40de8d2bea74773aef7ffbab34b5b",
+    "text": "जी नहीं।",
+    "voice": "hf_alpha"
+  },
+  "nurse-en.mp3": {
+    "sha256": "bd06058d65f2721c7a0c2755035220b9c0a5b28a638321ea3d30be340b54ef05",
+    "text": "Please get a nurse.",
+    "voice": "af_heart"
+  },
+  "nurse-hi.mp3": {
+    "sha256": "51850061d3ca6a191aec7226d9f040f87ec7f7d6aae8d1201e89daa97c5101f5",
+    "text": "कृपया नर्स को बुलाइए।",
+    "voice": "hf_alpha"
+  },
+  "okay-en.mp3": {
+    "sha256": "fe0fe51c7a67bd9baa0be5d900eec3bbe73e3f2f13f535758e5cf7c42b79f647",
+    "text": "I feel okay.",
+    "voice": "af_heart"
+  },
+  "okay-hi.mp3": {
+    "sha256": "befeb7b9b8df45faa983da580f5c5cb88f122943193429a13fd9eb3da705cea3",
+    "text": "मैं ठीक हूँ।",
+    "voice": "hf_alpha"
+  },
+  "pain-en.mp3": {
+    "sha256": "f7c39d0f019681a2af43bdba7ea7db9212b5abb9b02e4be910dd5b90a4025dca",
+    "text": "I'm in pain.",
+    "voice": "af_heart"
+  },
+  "pain-hi.mp3": {
+    "sha256": "58880c1e92746b30caf7d6d12c1e6b3174831acf85fb0d771bac760602950ca6",
+    "text": "मुझे दर्द हो रहा है।",
+    "voice": "hf_alpha"
+  },
+  "pillow-en.mp3": {
+    "sha256": "33bdc40ba360dacccf5b7c34338942785430911e7372192433c76016c6980381",
+    "text": "I need a pillow.",
+    "voice": "af_heart"
+  },
+  "pillow-hi.mp3": {
+    "sha256": "5ed1a98a10aa14d4b3a71223ec5eac7cda3b10587e4a45a937907c70123978c8",
+    "text": "मुझे तकिया चाहिए।",
+    "voice": "hf_alpha"
+  },
+  "privacy-en.mp3": {
+    "sha256": "496aa4b3ba0a1dfc78b46a9f8e849737e6170ce7537f9302067628786459b77f",
+    "text": "I need some privacy.",
+    "voice": "af_heart"
+  },
+  "privacy-hi.mp3": {
+    "sha256": "47afbf6bf8d91d6fe504d9b7597763d5934c88bbdd226c82c0efd718e91c1319",
+    "text": "मुझे थोड़ा एकांत चाहिए।",
+    "voice": "hf_alpha"
+  },
+  "repeat-en.mp3": {
+    "sha256": "49875f15930a208a096dfd21252065a06dc0094f3310d6cc022b95febdc2da5e",
+    "text": "Please say that again.",
+    "voice": "af_heart"
+  },
+  "repeat-hi.mp3": {
+    "sha256": "8cee617dfea8cad0b46813ad97e35e31e35f481e4e8bd31eca0c41698fa53485",
+    "text": "कृपया फिर से कहिए।",
+    "voice": "hf_alpha"
+  },
+  "scared-en.mp3": {
+    "sha256": "8420d343aee423e2d9699067161a6e6e2647ddf09189f4f40b0f1d15a2dc9ddb",
+    "text": "I'm scared.",
+    "voice": "af_heart"
+  },
+  "scared-hi.mp3": {
+    "sha256": "fe92b80c689717048262ce9db9ba9b6043ed7b4d18734d597c2c95e46731bb11",
+    "text": "मुझे डर लग रहा है।",
+    "voice": "hf_alpha"
+  },
+  "sit-en.mp3": {
+    "sha256": "4ffc68fefd116be1ec8d35b91e0759784181315a9b0caf3c9a1e98b275ea398e",
+    "text": "Please help me sit up.",
+    "voice": "af_heart"
+  },
+  "sit-hi.mp3": {
+    "sha256": "b1b8dd272098d7eec68baef1af92a6ea8a167e84508ecacee748c671ef49db79",
+    "text": "बैठने में मेरी मदद कीजिए।",
+    "voice": "hf_alpha"
+  },
+  "stay-en.mp3": {
+    "sha256": "4a07dca3f2859b0fb27c4e9ea8f4d753e75be1d20e5567403be219ebeba4507c",
+    "text": "Please stay with me.",
+    "voice": "af_heart"
+  },
+  "stay-hi.mp3": {
+    "sha256": "b419c8faa66a840d3ef4ea74f5f25392a2bc5c034a1508521abcc2fd5907b66c",
+    "text": "कृपया मेरे पास रहिए।",
+    "voice": "hf_alpha"
+  },
+  "stop-en.mp3": {
+    "sha256": "6d989ec0823741d0c9b8c7cedd39eb35690e594bc6746915f43b008ee36b33fa",
+    "text": "Please stop.",
+    "voice": "af_heart"
+  },
+  "stop-hi.mp3": {
+    "sha256": "46f89d1c2bd84e99028ce7199e8f389aebb6568a54f812cc542cbbfad0738ed1",
+    "text": "कृपया रुकिए।",
+    "voice": "hf_alpha"
+  },
+  "thirst-en.mp3": {
+    "sha256": "61c15f2ef5c86a30f918fbe6c3b70f9bc30c921711ea967f2a93cbca33a24aa0",
+    "text": "I'm thirsty.",
+    "voice": "af_heart"
+  },
+  "thirst-hi.mp3": {
+    "sha256": "bf99aa9c68d6637b89cb0c6855771c661341db6956417d9d73a5721ef80a1d95",
+    "text": "मुझे प्यास लगी है।",
+    "voice": "hf_alpha"
+  },
+  "tired-en.mp3": {
+    "sha256": "7104790def76133e8e1809528766c7513912e52a2a7d34be0e16d477b50aa516",
+    "text": "I'm tired.",
+    "voice": "af_heart"
+  },
+  "tired-hi.mp3": {
+    "sha256": "8ad1ccd94d3f1a6dfa0568d6d24b5dce96d891a7d65a53a99797bc70b9f27bc5",
+    "text": "मुझे थकान हो रही है।",
+    "voice": "hf_alpha"
+  },
+  "toilet-en.mp3": {
+    "sha256": "72767cfd77c465cb67a35a996199dc5e70b11f950e5b2c7244c06b77061ac13b",
+    "text": "I need to use the toilet.",
+    "voice": "af_heart"
+  },
+  "toilet-hi.mp3": {
+    "sha256": "ae2a8d4633b784b31d4e93fab0b645c7e616f094e68ea0e590a35b03eb807786",
+    "text": "मुझे शौचालय जाना है।",
+    "voice": "hf_alpha"
+  },
+  "unsure-en.mp3": {
+    "sha256": "fd5f4ad4c2039583c0d0287959185b3b92542982869397ea97fef328fd15bb3b",
+    "text": "I'm not sure.",
+    "voice": "af_heart"
+  },
+  "unsure-hi.mp3": {
+    "sha256": "a142687b28904283ea8649f120ea8f938d935c1674ff1abf1a8fedf7b22574f4",
+    "text": "मुझे ठीक से पता नहीं।",
+    "voice": "hf_alpha"
+  },
+  "yes-en.mp3": {
+    "sha256": "da6449a5f325306f8b70be62626a07f4321c34d14de9443b0d1a91e6706cb2b7",
+    "text": "Yes.",
+    "voice": "af_heart"
+  },
+  "yes-hi.mp3": {
+    "sha256": "dc7490f41d93a93c7a1e0db09e1dbce46275e95dcc644306fbdb31543815df5c",
+    "text": "जी हाँ।",
+    "voice": "hf_alpha"
+  }
+}
