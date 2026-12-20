@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check src tests scripts .agents/skills/board-vocabulary/scripts package.json tsconfig.json vite.config.ts vercel.json index.html",
     "test": "node scripts/notices.mjs --check && node --import tsx --test tests/*.test.ts tests/*.test.mjs",
-    "build": "npm run typecheck && vite build && node scripts/offline.mjs && node scripts/standalone.mjs",
+    "build": "npm run typecheck && vite build && node scripts/demo.mjs && node scripts/offline.mjs && node scripts/standalone.mjs",
     "preview": "vite preview",
     "check": "npm test && npm run build",
     "e2e": "node scripts/browser.mjs",

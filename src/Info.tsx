@@ -101,6 +101,15 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
           'ऐसे बैठें कि एक-दूसरे और स्क्रीन को देख सकें। दोनों को विकल्प दिखने और समझ में आने चाहिए। ज़रूरत पर ठहरें।',
         )}
       </p>
+      <a
+        className="doc-link"
+        href="https://baatboard.vercel.app/demo/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <CirclePlay aria-hidden />
+        {copy('Watch the 87-second video online', '८७ सेकंड का वीडियो ऑनलाइन देखें')}
+      </a>
       <h3>{copy('Choose how to communicate', 'बात करने का तरीका चुनें')}</h3>
       <ul>
         <li>

@@ -7,6 +7,7 @@ import { privacy, unavailable, coldAudio, repair } from '../tests/browser/privac
 import { changeRelease, upgrade } from '../tests/browser/upgrade.mjs'
 import { layout, accessibility } from '../tests/browser/access.mjs'
 import { longPress, landscape, startWithSpace, tapSwitch } from '../tests/browser/switch.mjs'
+import { walkthrough } from '../tests/browser/demo.mjs'
 import { portable } from '../tests/browser/file.mjs'
 import { canary, pathFor } from '../tests/browser/support.mjs'
 
@@ -29,6 +30,7 @@ const suites = {
   accessibility,
   upgrade,
   portable,
+  walkthrough,
 }
 const only = process.env.SCENARIOS?.split(',')
 if (only) for (const scenario of only) assert.ok(scenario in suites, 'Unknown scenario ' + scenario)
@@ -106,9 +108,13 @@ async function run(engine) {
         window.mediaFailure = []
         const original = HTMLMediaElement.prototype.play
         HTMLMediaElement.prototype.play = function () {
-          this.addEventListener('playing', () => window.heard.push(new URL(this.src).protocol), {
-            once: true,
-          })
+          this.addEventListener(
+            'playing',
+            () => window.heard.push(new URL(this.currentSrc || this.src).protocol),
+            {
+              once: true,
+            },
+          )
           this.addEventListener(
             'error',
             () => window.mediaFailure.push([this.error?.code, this.error?.message]),

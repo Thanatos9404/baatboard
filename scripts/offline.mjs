@@ -13,6 +13,9 @@ for (const name of await readdir(dir, { recursive: true, withFileTypes: true }))
   if (!name.isFile() || ['sw.js', 'preview.png'].includes(name.name)) continue
   const file = join(name.parentPath, name.name)
   let path = file.slice(dir.length).split(sep).join('/')
+  // The optional online walkthrough includes a film. Never fetch it on a
+  // board visit or include it in the core offline download.
+  if (path.startsWith('/demo/')) continue
   if (path === '/index.html') path = '/'
   assert.ok(/^\/(?:[\w-]+\/)?[\w.-]*$/.test(path), 'Unexpected asset ' + path)
   assert.ok(!path.includes('.map') && !path.includes('.env') && !path.includes('..'))
