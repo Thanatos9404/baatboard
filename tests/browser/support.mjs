@@ -29,6 +29,10 @@ export async function waitForPlayback(p, lang) {
     count,
     { timeout: 6500 },
   )
-  assert.equal(await p.locator('.audio-error').count(), 0, 'Recording should play')
+  assert.equal(
+    await p.locator('.audio-error').count(),
+    0,
+    'Recording ' + lang + ' should play. ' + JSON.stringify(await p.evaluate(() => window.mediaFailure)),
+  )
   await play.click()
 }

@@ -29,6 +29,8 @@ The default `npm run e2e` runs Chromium. Set `BROWSER` to one engine, or `SCENAR
 
 Each engine writes `test-results/<engine>-summary.json`. The file includes engine version, elapsed times and per-screen axe counts, including items needing manual inspection. Failure images contain only the synthetic cases. A single failed scenario exits nonzero. The generated-action test has a fixed seed, reaches genuine yes selections and checks all 100,000 steps. It supplements the explicit complete-phrase walks. It is not a proof of every possible input sequence.
 
+The Linux Firefox job starts PulseAudio on its temporary runner so unmuted playback has an output device. The browser event observer reports actual playback or a media error. It does not simulate play success.
+
 The local test origin can return 503 for every request. This matters because a Playwright offline flag alone may leave a native media stack or worker connected. The offline test checks a separate known-good MP3 before attributing a playback failure to BaatBoard. On the Windows WebKit test port, local MP3 blobs can return `NotSupportedError`. The suite in that exact case requires an explicit audio warning and both visible sentences and reports only the text fallback. Successful playback must fire a real media playing event on supported engines. No part of this test measures whether a listener heard or understood the sound.
 
 Automated checks cannot verify translation quality, comfort, signal reliability, caregiver behavior, switch hardware or compatibility with every screen reader. Use a real device and two consenting adults for a non-clinical rehearsal. See the [field protocol](field-guide.md) for what to observe. Never include a real person's messages in a test result.

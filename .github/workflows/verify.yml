@@ -33,6 +33,12 @@ jobs:
       - run: npm run format:check
       - run: npm run check
       - run: npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - name: Start a virtual audio output for headless Firefox
+        if: matrix.engine == 'firefox'
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl list short sinks
       - run: npm run e2e
         env:
           BROWSER: ${{ matrix.engine }}

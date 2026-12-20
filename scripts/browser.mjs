@@ -96,12 +96,21 @@ async function run(engine) {
       page.on('pageerror', (e) => faults.push(e.message))
       await page.addInitScript(() => {
         window.heard = []
+        window.mediaFailure = []
         const original = HTMLMediaElement.prototype.play
         HTMLMediaElement.prototype.play = function () {
           this.addEventListener('playing', () => window.heard.push(new URL(this.src).protocol), {
             once: true,
           })
-          return original.call(this)
+          this.addEventListener(
+            'error',
+            () => window.mediaFailure.push([this.error?.code, this.error?.message]),
+            { once: true },
+          )
+          return original.call(this).catch((error) => {
+            window.mediaFailure.push([error.name, error.message])
+            throw error
+          })
         }
       })
       try {
