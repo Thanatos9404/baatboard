@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { controls, waitForPlayback } from './support.mjs'
+import { controls, waitForPlayback, openBookmark } from './support.mjs'
 
 export async function touch({ page: p, origin }) {
   const { click, card, cmd, at, board, tab, assertText } = controls(p)
@@ -70,12 +70,17 @@ export async function touch({ page: p, origin }) {
   await p.locator('dialog[open]').waitFor()
   await p.keyboard.press('Escape')
   await p.locator('dialog').waitFor({ state: 'detached' })
-  for (const hash of ['hi', 'practice', 'yes']) {
-    await p.goto(origin + '/#' + hash)
-    await p.reload({ waitUntil: 'domcontentloaded' })
+  for (const hash of ['hi', 'practice', 'hi-practice', 'yes', 'switch-yes']) {
+    await openBookmark(p, origin, hash)
     await board()
-    if (hash === 'hi') assert.equal(await p.locator('html').getAttribute('lang'), 'hi')
-    assert.equal(await p.locator('.practice-note').count(), hash === 'practice' ? 1 : 0)
+    assert.equal(
+      await p.locator('html').getAttribute('lang'),
+      hash === 'hi' || hash === 'hi-practice' ? 'hi' : 'en',
+    )
+    assert.equal(
+      await p.locator('.practice-note').count(),
+      hash === 'practice' || hash === 'hi-practice' ? 1 : 0,
+    )
     assert.equal(await p.locator('.readout').count(), 0)
   }
 }

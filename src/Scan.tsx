@@ -67,6 +67,13 @@ export function Setup({ ui }: { ui: Session }) {
             <Clock3 aria-hidden />
             {copy('Seconds per choice', 'हर विकल्प के लिए सेकंड')}
           </legend>
+          <span id="chosen-pace" hidden>
+            {speed}
+            {copy(
+              ' seconds per choice, press Space to start.',
+              ' सेकंड प्रति विकल्प। शुरू करने के लिए स्पेस दबाएँ।',
+            )}
+          </span>
           <div>
             {speeds.map((n) => (
               <label key={n}>
@@ -77,15 +84,15 @@ export function Setup({ ui }: { ui: Session }) {
           </div>
         </fieldset>
       )}
-      <p className="setup-reminder">
+      <p id="setup-reminder" className="setup-reminder">
         {partner
           ? copy(
               'Begin only if both signals are clear. Silence is never a yes. The board does not watch or listen.',
               'दोनों इशारे स्पष्ट हों तभी शुरू करें। चुप्पी का मतलब हाँ नहीं है। बोर्ड देख या सुन नहीं सकता।',
             )
           : copy(
-              'The timer only moves the highlight. The scan pauses if you leave this window. Press once to resume.',
-              'समय बीतने पर सिर्फ़ अगला विकल्प दिखेगा। विंडो बदलने पर क्रम रुकेगा। जारी रखने के लिए एक बार दबाएँ।',
+              'The timer moves the highlight. It never selects. Leaving the window pauses the scan. On a short screen, pause to change languages.',
+              'समय बीतने पर सिर्फ़ अगला विकल्प दिखेगा। विंडो बदलते ही क्रम रुकेगा। छोटी स्क्रीन पर भाषा बदलने के लिए पहले रुकें।',
             )}
       </p>
       <div className="setup-actions">
@@ -103,7 +110,12 @@ export function Setup({ ui }: { ui: Session }) {
             <ArrowRight aria-hidden />
           </button>
         ) : (
-          <button className="action primary" onClick={() => send({ type: 'startSwitch', speed })}>
+          <button
+            className="action primary"
+            autoFocus={location.hash === '#switch' || location.hash === '#hi-switch'}
+            aria-describedby="chosen-pace setup-reminder"
+            onClick={() => send({ type: 'startSwitch', speed })}
+          >
             <PlayIcon aria-hidden />
             {copy('Start scanning', 'शुरू करें')}
           </button>

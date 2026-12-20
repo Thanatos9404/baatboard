@@ -36,3 +36,13 @@ export async function waitForPlayback(p, lang) {
   )
   await play.click()
 }
+
+// Fully open a bookmark. Switching only the fragment stays on the current
+// page, while reloading mid-install can cancel WebKit's pending fetches.
+export async function openBookmark(p, origin, hash) {
+  const ready = () => p.locator('[data-offline=ready]').waitFor({ timeout: 45000 })
+  await ready()
+  await p.goto(origin + '/#' + hash)
+  await p.reload({ waitUntil: 'load' })
+  await ready()
+}

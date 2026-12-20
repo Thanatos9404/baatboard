@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { controls } from './support.mjs'
+import { controls, openBookmark } from './support.mjs'
 
 // A person may take longer than one scan interval to lift a finger.
 // No is first, Not sure is second and Yes is third on the reply screen.
@@ -100,4 +100,39 @@ export async function landscape({ page: p }) {
       issues.slice(0, 4).join(' / '),
   )
   return { views: count }
+}
+
+// A helper can bookmark a mode in advance. Opening a bookmark must never
+// choose an option. The user can start the selected pace with Space alone.
+export async function startWithSpace({ page: p, origin }) {
+  for (const hash of ['switch', 'hi-switch']) {
+    await openBookmark(p, origin, hash)
+    await p.locator('.setup .primary').waitFor()
+    assert.equal(await p.locator('html').getAttribute('lang'), hash === 'switch' ? 'en' : 'hi')
+    assert.ok(await p.locator('.setup .primary').evaluate((btn) => document.activeElement === btn))
+    assert.equal(await p.locator('.readout,.switch-target').count(), 0)
+    await p.keyboard.press('Space')
+    await p.locator('[data-page=groups]').waitFor()
+    await p.waitForTimeout(710)
+    await p.keyboard.press('Space')
+    await p.locator('[data-page=items]').waitFor()
+    await p.waitForTimeout(710)
+    await p.keyboard.press('Space')
+    await p.locator('[data-page=show]').waitFor()
+    assert.equal(await p.locator('.speech-line strong[lang=hi]').innerText(), 'मुझे दर्द हो रहा है।')
+  }
+  return { languages: 2, controls: 'Space only' }
+}
+export async function tapSwitch({ page: p }) {
+  const { mode, at } = controls(p)
+  await p.setViewportSize({ width: 375, height: 812 })
+  await mode('switch')
+  await p.locator('.speed-set label').last().tap()
+  await p.locator('.setup .primary').tap()
+  for (const section of ['items', 'show', 'ask', 'items']) {
+    await p.waitForTimeout(730)
+    await p.locator('.switch-target').tap()
+    await at(section)
+  }
+  return { input: 'browser touch emulation', correction: true }
 }

@@ -120,8 +120,8 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
         <li>
           <b>{copy('One switch. ', 'एक स्विच। ')}</b>
           {copy(
-            'Set the pace. Space or a tap picks the highlighted option. Use Enter for a focused button or Escape to pause.',
-            'गति चुनें। स्पेस या छूकर दिखाया गया विकल्प चुनें। फ़ोकस वाला बटन दबाने के लिए एंटर और रुकने के लिए एस्केप दबाएँ।',
+            'Set the pace. Press Space or tap the large button to choose. Holding the button stops the highlight. Release to choose or slide off to cancel. Use Escape to pause and Space to resume. Pause to see the language controls on short landscape screens.',
+            'गति चुनें। स्पेस या बड़ा बटन दबाकर चुनें। बटन दबाए रखने पर क्रम रुकता है। चुनने के लिए छोड़ें या रद्द करने के लिए उँगली बटन से बाहर ले जाएँ। रुकने के लिए एस्केप और फिर शुरू करने के लिए स्पेस दबाएँ। आड़ी छोटी स्क्रीन पर भाषा बदलने के लिए पहले रुकें।',
           )}
         </li>
       </ul>

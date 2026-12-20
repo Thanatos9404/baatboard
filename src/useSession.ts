@@ -61,11 +61,20 @@ function useVoice() {
   return { playing, stop, play }
 }
 
+// Read an allowlisted bookmark once. A URL can set the language and open
+// instructions, never supply text, start a timer or select a response.
+function launch(hash: string) {
+  const s = fresh()
+  if (hash === '#switch' || hash === '#hi-switch') return transition(s, { type: 'mode', mode: 'switch' })
+  if (hash === '#practice' || hash === '#hi-practice') return transition(s, { type: 'practice' })
+  return s
+}
+
 export function useSession() {
-  const [s, dispatch] = useReducer(transition, undefined, () =>
-    location.hash === '#practice' ? transition(fresh(), { type: 'practice' }) : fresh(),
+  const [s, dispatch] = useReducer(transition, location.hash, launch)
+  const [lang, setLang] = useState<Lang>(() =>
+    ['#hi', '#hi-switch', '#hi-practice'].includes(location.hash) ? 'hi' : 'en',
   )
-  const [lang, setLang] = useState<Lang>(() => (location.hash === '#hi' ? 'hi' : 'en'))
   const [panel, setPanel] = useState<Panel>(null)
   const [flipped, setFlipped] = useState(false)
   const [pressing, setPressing] = useState(false)
