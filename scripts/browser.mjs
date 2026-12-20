@@ -1,0 +1,87 @@
+import { chromium, firefox, webkit } from 'playwright'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+import { touch, partner, oneSwitch, offline } from '../tests/browser/journeys.mjs'
+import { privacy, unavailable, coldAudio } from '../tests/browser/privacy.mjs'
+import { canary, pathFor } from '../tests/browser/support.mjs'
+
+const engines = { chromium, firefox, webkit }
+const names = process.argv.includes('--all') ? Object.keys(engines) : [process.env.BROWSER || 'chromium']
+const suites = { touch, partner, oneSwitch, offline, privacy, unavailable, coldAudio }
+const only = process.env.SCENARIOS?.split(',')
+if (only) for (const scenario of only) assert.ok(scenario in suites, 'Unknown scenario ' + scenario)
+const server = process.env.BOARD_URL ? null : await preview({ preview: { host: '127.0.0.1', port: 0 } })
+const origin = new URL(process.env.BOARD_URL || 'http://127.0.0.1:' + server.httpServer.address().port)
+  .origin
+await mkdir('test-results', { recursive: true })
+
+async function run(engine) {
+  const browser = await engines[engine].launch({
+    executablePath: process.env[engine.toUpperCase() + '_PATH'] || undefined,
+  })
+  const results = { engine, version: browser.version(), origin, scenarios: [] }
+  try {
+    console.log('Testing ' + engine + ' ' + browser.version() + ' at ' + origin)
+    for (const [name, test] of Object.entries(suites)) {
+      if (only && !only.includes(name)) continue
+      const start = Date.now()
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 720 },
+        reducedMotion: 'reduce',
+      })
+      const page = await context.newPage()
+      page.setDefaultTimeout(9500)
+      const faults = []
+      const requests = []
+      context.on('request', (r) => {
+        const href = r.url()
+        const url = new URL(href)
+        if (
+          url.origin !== origin ||
+          r.method() !== 'GET' ||
+          (href + (r.postData() ?? '')).includes(canary)
+        )
+          faults.push('Unexpected traffic to ' + url.origin)
+        requests.push({ url: href, method: r.method() })
+      })
+      page.on('pageerror', (e) => faults.push(e.message))
+      await page.addInitScript(() => {
+        window.heard = []
+        const original = HTMLMediaElement.prototype.play
+        HTMLMediaElement.prototype.play = function () {
+          this.addEventListener('playing', () => window.heard.push(new URL(this.src).pathname), {
+            once: true,
+          })
+          return original.call(this)
+        }
+      })
+      try {
+        await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 40000 })
+        await page.locator('.board').waitFor()
+        const details = await test({ browser, engine, context, page, origin, requests, server })
+        assert.deepEqual(faults, [])
+        const elapsed = Date.now() - start
+        console.log('PASS ' + name + ' (' + elapsed + ' ms)')
+        results.scenarios.push({ name, passed: true, elapsed, details })
+      } catch (error) {
+        console.error('FAIL ' + name + ': ' + error.stack?.slice(0, 1450))
+        results.scenarios.push({ name, passed: false, error: error.message?.slice(0, 500) })
+        process.exitCode = 1
+        await page
+          .screenshot({ path: pathFor(engine, name + '-failure.png'), fullPage: true, timeout: 5000 })
+          .catch(() => {})
+      } finally {
+        await context.close()
+      }
+    }
+  } finally {
+    await writeFile(pathFor(engine, 'summary.json'), JSON.stringify(results, null, 2) + '\n')
+    await browser.close()
+  }
+}
+try {
+  for (const engine of names) await run(engine)
+} finally {
+  await server?.close()
+}
