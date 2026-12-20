@@ -152,10 +152,15 @@ async function run(engine) {
   } finally {
     await writeFile(pathFor(engine, 'summary.json'), JSON.stringify(results, null, 2) + '\n')
     await browser.close()
+    console.log('Closed ' + engine)
   }
 }
 try {
   for (const engine of names) await run(engine)
 } finally {
-  await server?.close()
+  if (server) {
+    const closing = server.close()
+    server.httpServer.closeAllConnections()
+    await closing
+  }
 }

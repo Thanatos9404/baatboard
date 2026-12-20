@@ -25,19 +25,39 @@ export async function walkthrough({ page: p, origin, requests }) {
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const video = p.locator('video')
   await video.evaluate(async (v) => {
+    // Reading the transcript may have scrolled the film off screen.
+    // Some engines suspend muted video that is outside the viewport.
+    v.scrollIntoView({ block: 'center' })
     v.muted = true
-    v.textTracks[0].mode = 'showing'
+    const lang = Array.from(v.textTracks).find((t) => t.language === 'hi')
+    lang.mode = 'showing'
     await Promise.race([
       v.play(),
       new Promise((_, reject) => setTimeout(() => reject(Error('playback timeout')), 18000)),
     ])
   })
-  await p.waitForFunction(() => {
-    const v = document.querySelector('video')
-    return (
-      v.currentTime > 0.2 && v.textTracks[0].language === 'hi' && v.textTracks[0].cues?.length === 30
+  try {
+    await p.waitForFunction(
+      () => {
+        const v = document.querySelector('video')
+        const lang = Array.from(v.textTracks).find((t) => t.language === 'hi')
+        return v.currentTime > 0.2 && lang?.cues?.length === 30
+      },
+      null,
+      { timeout: 16000 },
     )
-  })
+  } catch {
+    const info = await video.evaluate((v) => ({
+      currentTime: v.currentTime,
+      source: v.currentSrc,
+      duration: v.duration,
+      ready: v.readyState,
+      paused: v.paused,
+      error: v.error?.message,
+      tracks: [...v.textTracks].map((t) => [t.language, t.mode, t.cues?.length]),
+    }))
+    throw Error('Expected video progress and 30 Hindi captions. ' + JSON.stringify(info))
+  }
   const result = await video.evaluate((v) => {
     v.pause()
     return {
@@ -49,9 +69,15 @@ export async function walkthrough({ page: p, origin, requests }) {
     }
   })
   // Windows WebKit reports a decoded frame the size of the displayed
-  // video (288px in this viewport). Check legible playback at actual size.
+  // video (288px in this viewport). Check playback at the displayed size.
   assert.ok(result.width >= result.cssWidth && result.cssWidth >= 280, JSON.stringify(result))
   assert.ok(Math.abs(result.width / result.height - 16 / 9) < 0.025, JSON.stringify(result))
   assert.ok(Math.abs(result.seconds - 87) < 0.4)
+  // Release native media and pending range requests before closing the engine.
+  await video.evaluate((v) => {
+    v.replaceChildren()
+    v.load()
+  })
+  await p.goto('about:blank')
   return { ...result, hindiCues: 30 }
 }
