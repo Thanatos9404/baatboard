@@ -44,5 +44,5 @@ export const findCard = (id: string) => catalog.find((card) => card.id === id)
 export const spoken = (msg: Message, lang: Lang) => (msg.kind === 'own' ? msg.text : msg[lang][1])
 export const isImmediate = (msg: Message) =>
   msg.kind === 'fixed' && (msg.id === 'stop' || msg.id === 'help')
-export const clip = (card: Card, lang: Lang) => '/voice/' + card.id + '-' + lang + '.mp3'
+export const clip = (card: Card, lang: Lang) => card.id + '-' + lang + '.mp3'
 export const ownLimit = 140

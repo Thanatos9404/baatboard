@@ -42,10 +42,9 @@ test('no stale audio, missing recordings or drifting transcripts', () => {
   const expected: string[] = []
   for (const c of catalog)
     for (const lang of languages) {
-      const path = clip(c, lang)
-      const name = path.slice(7)
+      const name = clip(c, lang)
       expected.push(name)
-      const audio = readFileSync('public' + path)
+      const audio = readFileSync('recordings/' + name)
       const row = manifest[name as keyof typeof manifest]
       assert.equal(row.text, c[lang][1], name + ' needs to be voiced again')
       assert.equal(row.voice, lang === 'hi' ? 'hf_alpha' : 'af_heart')
@@ -53,5 +52,5 @@ test('no stale audio, missing recordings or drifting transcripts', () => {
       assert.ok(audio.byteLength > 1500 && audio.byteLength < 75000)
     }
   assert.deepEqual(Object.keys(manifest).sort(), expected.sort())
-  assert.deepEqual(readdirSync('public/voice').sort(), expected)
+  assert.deepEqual(readdirSync('recordings').sort(), expected)
 })

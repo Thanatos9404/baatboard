@@ -37,7 +37,7 @@ def main():
     parser.add_argument('--only', nargs='+', help='IDs to regenerate after editing')
     args = parser.parse_args()
     synth = Kokoro(str(args.models / 'kokoro-v1.0.int8.onnx'), str(args.models / 'voices-v1.0.bin'))
-    out = ROOT / 'public/voice'
+    out = ROOT / 'recordings'
     out.mkdir(parents=True, exist_ok=True)
     index = ROOT / 'src/voice-manifest.json'
     phrases = json.loads((ROOT / 'src/phrases.json').read_text(encoding='utf8'))

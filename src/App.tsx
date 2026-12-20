@@ -120,7 +120,8 @@ export function App() {
   const board = p.at === 'board',
     running = s.mode === 'switch' && p.at !== 'setup'
   const main = useRef<HTMLElement>(null)
-  const location = s.mode + (s.paused ? 'paused' : p.at)
+  const location =
+    s.mode + (s.paused ? 'paused' : p.at) + (p.at === 'board' && s.practice ? s.practice : '')
   const previous = useRef(location)
   useLayoutEffect(() => {
     if (previous.current === location) return

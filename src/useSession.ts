@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { type Card, type Lang, clip, other } from './catalog'
 import { current, fresh, isScanning, transition, type Event } from './exchange'
+import { getAudio, warmAudio } from './audio'
 import { PressGuard } from './guard'
 
 export type Panel = 'guide' | 'share' | 'print' | null
@@ -8,31 +9,52 @@ export type Session = ReturnType<typeof useSession>
 type Playing = Lang | 'error' | null
 
 function useVoice() {
-  const node = useRef<HTMLAudioElement | null>(null)
+  const node = useRef<{ sound: HTMLAudioElement; url: string } | null>(null)
+  const key = useRef<string | null>(null)
+  const serial = useRef(0)
+  useEffect(() => {
+    void warmAudio().catch(() => {})
+  }, [])
   const [playing, setPlaying] = useState<Playing>(null)
   const stop = useCallback(() => {
     const old = node.current
     node.current = null
-    if (old) old.pause()
+    key.current = null
+    serial.current++
+    if (old) {
+      old.sound.pause()
+      URL.revokeObjectURL(old.url)
+    }
     setPlaying(null)
   }, [])
   const play = useCallback(
     (card: Card, lang: Lang) => {
-      const url = clip(card, lang)
-      const same = node.current?.getAttribute('src') === url
+      const name = clip(card, lang)
+      const same = key.current === name
       stop()
       if (same) return
-      const sound = new Audio(url)
-      node.current = sound
+      const turn = serial.current
+      key.current = name
       setPlaying(lang)
-      const finish = (status: Playing) => {
-        if (node.current !== sound) return
-        node.current = null
-        setPlaying(status)
-      }
-      sound.onended = () => finish(null)
-      sound.onerror = () => finish('error')
-      void sound.play().catch(() => finish('error'))
+      getAudio(name, (data) => {
+        if (serial.current !== turn) return
+        if (!data) {
+          stop()
+          setPlaying('error')
+          return
+        }
+        const url = URL.createObjectURL(data)
+        const sound = new Audio(url)
+        node.current = { sound, url }
+        const finish = (status: Playing) => {
+          if (node.current?.sound !== sound) return
+          stop()
+          setPlaying(status)
+        }
+        sound.onended = () => finish(null)
+        sound.onerror = () => finish('error')
+        void sound.play().catch(() => finish('error'))
+      })
     },
     [stop],
   )

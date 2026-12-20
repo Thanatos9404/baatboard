@@ -63,10 +63,10 @@ export async function privacy({ page: p, engine, context, origin, requests }) {
     assert.equal(url.search, '')
     assert.match(
       url.pathname,
-      /^\/(?:assets\/[a-zA-Z0-9._-]+|voice\/[a-z]+-(?:hi|en)\.mp3|art\/[a-z]+\.webp|[a-z0-9.-]+\.(?:png|webmanifest|svg|pdf))?$/,
+      /^\/(?:assets\/[a-zA-Z0-9._-]+|audio\.bin|art\/[a-z]+\.webp|[a-z0-9.-]+\.(?:png|webmanifest|svg|pdf))?$/,
     )
   }
-  assert.equal(persisted.keys.filter((k) => k.endsWith('.mp3')).length, 46)
+  assert.equal(persisted.keys.filter((k) => k.endsWith('/audio.bin')).length, 1)
   assert.equal(JSON.stringify(persisted).includes(canary), false)
   assert.equal(JSON.stringify(await context.storageState()).includes(canary), false)
   assert.equal(messages.join('').includes(canary), false)
@@ -89,16 +89,16 @@ export async function privacy({ page: p, engine, context, origin, requests }) {
   }
 }
 
-export async function unavailable({ page: p, context, engine }) {
+export async function unavailable({ page: p, engine, fence }) {
   const { card, cmd, at } = controls(p)
   await p.locator('[data-offline=ready]').waitFor({ timeout: 45000 })
   const before = await p.evaluate(async () => {
     const key = (await caches.keys()).find((n) => n.startsWith('baatboard-files-'))
     const cache = await caches.open(key)
-    return cache.delete('/voice/pillow-hi.mp3')
+    return cache.delete('/audio.bin')
   })
   assert.ok(before)
-  await context.setOffline(true)
+  fence.failPath = '/audio.bin'
   try {
     await p.reload({ waitUntil: 'domcontentloaded' })
     await p.locator('[data-offline=unavailable]').waitFor()
@@ -110,13 +110,14 @@ export async function unavailable({ page: p, context, engine }) {
     await cmd('unclear')
     await at('unsure')
   } finally {
-    await context.setOffline(false)
+    fence.failPath = null
   }
-  const status = await p.evaluate(async () => (await fetch('/voice/pillow-hi.mp3')).status)
+  assert.ok(fence.denied.includes('/audio.bin'))
+  const status = await p.evaluate(async () => (await fetch('/audio.bin')).status)
   assert.equal(status, 200)
   await p.reload({ waitUntil: 'domcontentloaded' })
   await p.locator('[data-offline=ready]').waitFor()
-  return { engine, removed: 'pillow-hi', textFallback: true, recovered: true }
+  return { engine, removed: 'audio bank', textFallback: true, recovered: true }
 }
 
 // This runs in a separate clean context so the service worker cannot hide a

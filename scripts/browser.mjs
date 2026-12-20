@@ -4,14 +4,46 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { touch, partner, oneSwitch, offline } from '../tests/browser/journeys.mjs'
 import { privacy, unavailable, coldAudio } from '../tests/browser/privacy.mjs'
+import { layout, accessibility } from '../tests/browser/access.mjs'
 import { canary, pathFor } from '../tests/browser/support.mjs'
 
 const engines = { chromium, firefox, webkit }
 const names = process.argv.includes('--all') ? Object.keys(engines) : [process.env.BROWSER || 'chromium']
-const suites = { touch, partner, oneSwitch, offline, privacy, unavailable, coldAudio }
+const suites = {
+  touch,
+  partner,
+  oneSwitch,
+  offline,
+  privacy,
+  unavailable,
+  coldAudio,
+  layout,
+  accessibility,
+}
 const only = process.env.SCENARIOS?.split(',')
 if (only) for (const scenario of only) assert.ok(scenario in suites, 'Unknown scenario ' + scenario)
-const server = process.env.BOARD_URL ? null : await preview({ preview: { host: '127.0.0.1', port: 0 } })
+// Some native media stacks and service workers can reach the network despite
+// a page-level offline flag. Deny real requests at the local preview server too.
+const fence = { closed: false, denied: [], seen: [], failPath: null }
+const barrier = {
+  name: 'test-origin',
+  configurePreviewServer(app) {
+    app.middlewares.use((req, res, next) => {
+      fence.seen.push(req.url)
+      if (fence.closed || req.url === fence.failPath) {
+        fence.denied.push(req.url)
+        res.setHeader('Cache-Control', 'no-store')
+        res.statusCode = 503
+        res.end('Test origin is unavailable')
+        return
+      }
+      next()
+    })
+  },
+}
+const server = process.env.BOARD_URL
+  ? null
+  : await preview({ preview: { host: '127.0.0.1', port: 0 }, plugins: [barrier] })
 const origin = new URL(process.env.BOARD_URL || 'http://127.0.0.1:' + server.httpServer.address().port)
   .origin
 await mkdir('test-results', { recursive: true })
@@ -25,6 +57,11 @@ async function run(engine) {
     console.log('Testing ' + engine + ' ' + browser.version() + ' at ' + origin)
     for (const [name, test] of Object.entries(suites)) {
       if (only && !only.includes(name)) continue
+      if (!server && name === 'unavailable') continue
+      fence.closed = false
+      fence.denied = []
+      fence.seen = []
+      fence.failPath = null
       const start = Date.now()
       const context = await browser.newContext({
         viewport: { width: 1280, height: 720 },
@@ -50,7 +87,7 @@ async function run(engine) {
         window.heard = []
         const original = HTMLMediaElement.prototype.play
         HTMLMediaElement.prototype.play = function () {
-          this.addEventListener('playing', () => window.heard.push(new URL(this.src).pathname), {
+          this.addEventListener('playing', () => window.heard.push(new URL(this.src).protocol), {
             once: true,
           })
           return original.call(this)
@@ -59,8 +96,12 @@ async function run(engine) {
       try {
         await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 40000 })
         await page.locator('.board').waitFor()
-        const details = await test({ browser, engine, context, page, origin, requests, server })
+        const details = await test({ browser, engine, context, page, origin, requests, server, fence })
         assert.deepEqual(faults, [])
+        assert.deepEqual(
+          fence.seen.filter((url) => url.includes(canary) || url.includes('.mp3')),
+          [],
+        )
         const elapsed = Date.now() - start
         console.log('PASS ' + name + ' (' + elapsed + ' ms)')
         results.scenarios.push({ name, passed: true, elapsed, details })

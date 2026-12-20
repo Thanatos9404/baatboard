@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { controls, waitForPlayback } from './support.mjs'
 
 export async function touch({ page: p }) {
@@ -189,9 +190,33 @@ export async function oneSwitch({ page: p }) {
   await at('groups')
 }
 
-export async function offline({ page: p, context }) {
+async function supportsLocalSpeech(p) {
+  // Test the engine directly, with a known valid MP3 fixture and no app code.
+  const bytes = Array.from(await readFile('recordings/yes-en.mp3'))
+  return p.evaluate(async (data) => {
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(data)], { type: 'audio/mpeg' }))
+    const element = new Audio(url)
+    element.muted = true
+    try {
+      await element.play()
+      return 'playable'
+    } catch (e) {
+      return e.name
+    } finally {
+      element.pause()
+      URL.revokeObjectURL(url)
+    }
+  }, bytes)
+}
+
+export async function offline({ page: p, context, engine, fence, server }) {
   const { card, cmd, board, assertText, click } = controls(p)
   await p.locator('[data-offline=ready]').waitFor({ timeout: 48000 })
+  const capability = await supportsLocalSpeech(p)
+  const unsupported =
+    process.platform === 'win32' && engine === 'webkit' && capability === 'NotSupportedError'
+  if (!unsupported) assert.equal(capability, 'playable')
+  fence.closed = true
   await context.setOffline(true)
   try {
     await p.reload({ waitUntil: 'domcontentloaded' })
@@ -199,15 +224,24 @@ export async function offline({ page: p, context }) {
     await p.locator('[data-offline=offline]').waitFor()
     await card('pillow')
     await assertText('.speech-line strong[lang=hi]', 'मुझे तकिया चाहिए।')
-    await waitForPlayback(p, 'hi')
-    await waitForPlayback(p, 'en')
+    if (unsupported) {
+      await click('[data-play=hi]')
+      await p.locator('.audio-error').waitFor()
+      await assertText('.speech-line strong', 'I need a pillow.')
+      console.log(
+        'LIMIT Windows WebKit failed the independent blob MP3 probe. Verified text fallback only.',
+      )
+    } else {
+      await waitForPlayback(p, 'hi')
+      await waitForPlayback(p, 'en')
+    }
     await cmd('clear')
     await click('.companion-links button:first-child')
     await p.locator('dialog a[download]').waitFor()
     const evidence = await p.evaluate(async () => {
       const pdf = await fetch('/board.pdf')
       const signature = await (await pdf.blob()).slice(0, 5).text()
-      const url = '/voice/pillow-hi.mp3'
+      const url = '/audio.bin'
       const all = new Uint8Array(await (await fetch(url)).arrayBuffer())
       const slice = async (header) => {
         const r = await fetch(url, { headers: { Range: header } })
@@ -241,7 +275,14 @@ export async function offline({ page: p, context }) {
     assert.equal(evidence.missing[0], 416)
     assert.ok(evidence.fonts >= 2)
     await p.keyboard.press('Escape')
+    return {
+      originBlocked: !!server,
+      denied: fence.denied.slice(),
+      playback: unsupported ? 'text fallback only' : 'hi + en',
+      capability,
+    }
   } finally {
+    fence.closed = false
     await context.setOffline(false)
   }
 }

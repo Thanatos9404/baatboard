@@ -1,6 +1,6 @@
 # Speech assets
 
-The 23 fixed messages have two locally served recordings each. They are **synthetic voices**, generated offline using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). Voice IDs are [af_heart and hf_alpha](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md). The model weights (Apache-2.0) and generation environment do not ship in the browser. No human voice was cloned. A pronunciation error is possible. Show both texts and verify with the person. Do not rely on audio alone.
+The 23 fixed messages have two recordings each. The build turns the 46 source MP3s under `recordings/` into one verified download. Playing a word never requests the name of a phrase from the host, even before a service worker controls the page. The app creates a short-lived local blob URL for playback and revokes it when playback stops. They are **synthetic voices**, generated offline using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). Voice IDs are [af_heart and hf_alpha](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md). The model weights (Apache-2.0) and generation environment do not ship in the browser. No human voice was cloned. A pronunciation error is possible. Show both texts and verify with the person. Do not rely on audio alone.
 
 ## Regenerating clips
 

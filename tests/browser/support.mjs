@@ -20,12 +20,13 @@ export const pathFor = (engine, name) => 'test-results/' + engine + '-' + name
 
 export async function waitForPlayback(p, lang) {
   const play = p.locator('[data-play="' + lang + '"]')
+  const count = await p.evaluate(() => window.heard.length)
   await play.click()
   await p.waitForFunction(
     (expected) =>
-      window.heard?.includes('/voice/pillow-' + expected + '.mp3') ||
+      (window.heard?.length > expected && window.heard.at(-1) === 'blob:') ||
       document.querySelector('.audio-error'),
-    lang,
+    count,
     { timeout: 6500 },
   )
   assert.equal(await p.locator('.audio-error').count(), 0, 'Recording should play')

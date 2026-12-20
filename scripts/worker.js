@@ -64,7 +64,7 @@ self.addEventListener('message', (event) => {
   )
 })
 
-// Mobile audio elements may request just a prefix or suffix of an offline MP3.
+// Offline viewers can request a range, for example while reading the paper PDF.
 async function range(response, value) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(value)
   if (!match || (!match[1] && !match[2])) return response
