@@ -1,6 +1,6 @@
 {
   "name": "baatboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "A shared English and Hindi board to say, check and correct a message without speech.",

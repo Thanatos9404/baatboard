@@ -10,7 +10,7 @@ const dir = 'dist'
 const entries = []
 let total = 0
 for (const name of await readdir(dir, { recursive: true, withFileTypes: true })) {
-  if (!name.isFile() || name.name === 'sw.js') continue
+  if (!name.isFile() || ['sw.js', 'preview.png'].includes(name.name)) continue
   const file = join(name.parentPath, name.name)
   let path = file.slice(dir.length).split(sep).join('/')
   if (path === '/index.html') path = '/'

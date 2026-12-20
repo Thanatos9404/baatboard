@@ -62,8 +62,10 @@ function useVoice() {
 }
 
 export function useSession() {
-  const [s, dispatch] = useReducer(transition, undefined, fresh)
-  const [lang, setLang] = useState<Lang>('en')
+  const [s, dispatch] = useReducer(transition, undefined, () =>
+    location.hash === '#practice' ? transition(fresh(), { type: 'practice' }) : fresh(),
+  )
+  const [lang, setLang] = useState<Lang>(() => (location.hash === '#hi' ? 'hi' : 'en'))
   const [panel, setPanel] = useState<Panel>(null)
   const [flipped, setFlipped] = useState(false)
   const [guarded, setGuarded] = useState(false)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { controls, waitForPlayback } from './support.mjs'
 
-export async function touch({ page: p }) {
+export async function touch({ page: p, origin }) {
   const { click, card, cmd, at, board, tab, assertText } = controls(p)
   await p.setViewportSize({ width: 390, height: 844 })
   await board()
@@ -70,6 +70,14 @@ export async function touch({ page: p }) {
   await p.locator('dialog[open]').waitFor()
   await p.keyboard.press('Escape')
   await p.locator('dialog').waitFor({ state: 'detached' })
+  for (const hash of ['hi', 'practice', 'yes']) {
+    await p.goto(origin + '/#' + hash)
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    await board()
+    if (hash === 'hi') assert.equal(await p.locator('html').getAttribute('lang'), 'hi')
+    assert.equal(await p.locator('.practice-note').count(), hash === 'practice' ? 1 : 0)
+    assert.equal(await p.locator('.readout').count(), 0)
+  }
 }
 
 export async function partner({ page: p }) {
