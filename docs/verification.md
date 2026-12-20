@@ -12,18 +12,20 @@ npx playwright install --with-deps chromium firefox webkit
 npm run e2e -- --all
 ```
 
-The default `npm run e2e` runs Chromium. Set `BROWSER` to one engine, or `SCENARIOS` to a comma-separated subset, for example `partner,offline`. Use `BOARD_URL` to check the root of your own deployed build. Fault injection, cache replacement and standalone-file checks run only on the local test setup. The runner creates new browser contexts and uses fictional messages. The [workflow](../.github/workflows/verify.yml) uses a clean checkout on every pull request and push to main.
+The default `npm run e2e` runs Chromium. Set `BROWSER` to one engine, or `SCENARIOS` to a comma-separated subset, for example `partner,offline` or `longPress,landscape,startWithSpace,tapSwitch`. Use `BOARD_URL` to check the root of your own deployed build. Fault injection, cache replacement and standalone-file checks run only on the local test setup. The runner creates new browser contexts and uses fictional messages. The [workflow](../.github/workflows/verify.yml) uses a clean checkout on every pull request and push to main.
 
 | Layer | What fails the check |
 | --- | --- |
 | Vocabulary | Wrong positions, missing scripts, a stale paper or audio artifact, a silent change to a protected answer or a mismatch in one of 46 packed clips |
 | Conversation | An unreachable phrase, a timer or key repeat acting as agreement, losing the route to correction, treating uncertainty as confirmation or a blocked stop request |
 | Spelling | An unreachable letter, a broken combining mark, a last-key undo that erases the base or a message that survives clearing |
-| Browser | The wrong sentence, no visible repair, an ignored language change, dead keyboard navigation or a hold that produces two selections |
+| Browser | The wrong sentence, no visible repair, an ignored language change, dead keyboard navigation, a key hold that produces two selections, or a 2.78-second pointer hold that changes No into Yes |
 | Privacy | Test text in requests, URL, console, application storage or the printable view. A first-use request for a phrase name also fails. |
-| Offline | A reload requiring network access, missing static assets, incorrect byte ranges or a “ready” indicator after audio is missing |
+| Offline | A reload requiring network access, missing static assets, incorrect byte ranges or a “ready” indicator after audio is missing. An online reopening must restore an evicted paper PDF for the next disconnected visit. |
 | Updates | A mismatched new download displaces a good copy, a waiting version forces a reload, or an old cache survives activation |
 | Accessibility | A tagged axe violation, a target below the tested minimum, text overflow or horizontal scrolling on the tested screens |
+
+The optional [walkthrough](https://baatboard.vercel.app/demo/) is checked separately. A visit to the board must neither request nor cache its files. The browser test then plays the movie, checks the Hindi caption track, verifies narrow-screen reflow and opens the written description. Use `npm run rehearsal` with Chromium installed to regenerate the bilingual role cards and check that they fit two A4 pages.
 
 ## Read the evidence
 
