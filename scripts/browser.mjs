@@ -6,6 +6,7 @@ import { touch, partner, oneSwitch, offline } from '../tests/browser/journeys.mj
 import { privacy, unavailable, coldAudio } from '../tests/browser/privacy.mjs'
 import { changeRelease, upgrade } from '../tests/browser/upgrade.mjs'
 import { layout, accessibility } from '../tests/browser/access.mjs'
+import { longPress, landscape } from '../tests/browser/switch.mjs'
 import { portable } from '../tests/browser/file.mjs'
 import { canary, pathFor } from '../tests/browser/support.mjs'
 
@@ -15,6 +16,8 @@ const suites = {
   touch,
   partner,
   oneSwitch,
+  longPress,
+  landscape,
   offline,
   privacy,
   unavailable,
