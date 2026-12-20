@@ -17,6 +17,7 @@
     "check": "npm test && npm run build",
     "e2e": "node scripts/browser.mjs",
     "paper": "node scripts/paper.mjs",
+    "rehearsal": "node scripts/rehearsal.mjs",
     "vocabulary": "node .agents/skills/board-vocabulary/scripts/check.mjs"
   },
   "dependencies": {

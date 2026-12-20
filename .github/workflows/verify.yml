@@ -42,6 +42,9 @@ jobs:
       - run: npm run e2e
         env:
           BROWSER: ${{ matrix.engine }}
+      - name: Check the bilingual handout fits two A4 pages
+        if: matrix.engine == 'chromium'
+        run: npm run rehearsal
       - name: Upload results from synthetic cases
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -139,6 +139,15 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
           'बिना कुछ जोड़े संदेश दोहराएँ। पूछें कि आपने सही समझा या नहीं। जवाब की प्रतीक्षा करें। चुप्पी या अस्पष्ट इशारा पुष्टि नहीं है। संदेश की जाँच को सहमति न मानें।',
         )}
       </p>
+      <a
+        className="doc-link"
+        href="https://github.com/Thanatos9404/baatboard/releases/latest/download/BaatBoard-rehearsal.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Printer aria-hidden />
+        {copy('Get the two-page practice kit online', 'दो पन्नों का अभ्यास पत्र ऑनलाइन लें')}
+      </a>
       <h3>{copy('Keep a copy nearby', 'एक कॉपी पास रखें')}</h3>
       <p>
         {status === 'portable'
