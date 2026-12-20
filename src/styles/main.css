@@ -1259,3 +1259,42 @@ button:active:not(:disabled) {
     grid-template-columns: 0.84fr 0.84fr 1.09fr 0.96fr 1.27fr;
   }
 }
+
+.intro-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  flex-wrap: wrap;
+}
+.quick-limit {
+  display: none;
+  font-size: 0.84rem;
+  font-weight: 640;
+  color: #46605e;
+  gap: 0.34rem;
+  align-items: center;
+}
+.quick-limit svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+@media (max-width: 950px) {
+  .quick-limit {
+    display: inline-flex;
+  }
+}
+@media (max-width: 570px) {
+  .companion .practice-cta {
+    grid-row: 1;
+    margin-bottom: 0.1rem;
+  }
+}
+@media (max-width: 380px) {
+  .quick-limit {
+    font-size: 0.79rem;
+  }
+  .intro-line {
+    gap: 0.12rem 0.34rem;
+  }
+}

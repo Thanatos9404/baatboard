@@ -137,6 +137,15 @@ export function SwitchBar({ ui }: { ui: Session }) {
   if (s.mode !== 'switch' || s.page.at === 'setup' || !option) return null
   return (
     <div className="switch-wrap">
+      {!s.paused && (
+        <div
+          className="beat"
+          aria-hidden
+          key={s.page.at + '-' + s.cursor + '-' + optionName(option, lang)}
+        >
+          <span style={{ animationDuration: s.speed + 's' }} />
+        </div>
+      )}
       <div className="switch-bar">
         <button className="action switch-target" data-switch="choose" onClick={() => hit('tap')}>
           {s.paused ? (
@@ -148,14 +157,23 @@ export function SwitchBar({ ui }: { ui: Session }) {
             <>
               <ScanLine aria-hidden />
               <span>
-                {copy('Choose', 'चुनें')} <b>{optionName(option, lang)}</b>
+                {copy('Choose', 'चुनें')}{' '}
+                <b aria-live="polite" aria-atomic="true">
+                  {optionName(option, lang)}
+                </b>
               </span>
               <kbd>{copy('Space', 'स्पेस')}</kbd>
             </>
           )}
         </button>
         {!s.paused && (
-          <button className="action outline" data-switch="pause" onClick={() => send({ type: 'pause' })}>
+          <button
+            className={
+              'action outline' + (option.kind === 'command' && option.name === 'pause' ? ' is-lit' : '')
+            }
+            data-switch="pause"
+            onClick={() => send({ type: 'pause' })}
+          >
             <Pause aria-hidden />
             {labels.pause[lang]}
           </button>

@@ -1,4 +1,5 @@
-import { ArrowRight, CirclePlay, PenLine, X, RotateCcw, CheckCheck } from 'lucide-react'
+import { current } from './exchange'
+import { PhoneOff, ArrowRight, CirclePlay, PenLine, X, RotateCcw, CheckCheck } from 'lucide-react'
 import { cardsIn, groupName, ownLimit, other, topics } from './catalog'
 import { CardFace, GroupIcon } from './Visuals'
 import { t } from './words'
@@ -7,6 +8,7 @@ import type { Session } from './useSession'
 export function Shortcuts({ ui, urgent = false }: { ui: Session; urgent?: boolean }) {
   const { send, lang } = ui
   const copy = t(lang)
+  const focus = ui.s.mode === 'switch' && !ui.s.paused ? current(ui.s) : null
   return (
     <div
       className={urgent ? 'urgent' : 'quick'}
@@ -18,7 +20,19 @@ export function Shortcuts({ ui, urgent = false }: { ui: Session; urgent?: boolea
         .map((card) => (
           <button
             key={card.id}
-            className={'quick-tile ' + card.id}
+            className={
+              'quick-tile ' +
+              card.id +
+              (focus?.kind === 'card' && focus.card.id === card.id ? ' is-lit' : '')
+            }
+            aria-description={
+              card.id === 'help'
+                ? copy(
+                    'Shows a message only. No alert will be sent.',
+                    'केवल संदेश दिखेगा। कोई सूचना नहीं जाएगी।',
+                  )
+                : undefined
+            }
             data-id={card.id}
             onClick={() => send({ type: 'choose', id: card.id })}
           >
@@ -139,7 +153,13 @@ export function Board({ ui }: { ui: Session }) {
         <h1 id="question" tabIndex={-1}>
           {title[lang]}
         </h1>
-        <p lang={other(lang)}>{title[other(lang)]}</p>
+        <div className="intro-line">
+          <p lang={other(lang)}>{title[other(lang)]}</p>
+          <span className="quick-limit">
+            <PhoneOff aria-hidden />
+            {copy('No calls or alerts', 'फ़ोन या अलर्ट नहीं')}
+          </span>
+        </div>
       </div>
       <Practice ui={ui} />
       {p.hint && !s.practice && (

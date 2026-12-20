@@ -100,7 +100,7 @@ export function MessageView({ ui }: { ui: Session }) {
   const helper = msg.kind === 'fixed' && ['nurse', 'family', 'help', 'interpreter'].includes(msg.id)
   const heading = {
     show: copy('My message', 'मेरा संदेश'),
-    ask: copy('Did you get my message right?', 'क्या आपने मेरी बात सही समझी?'),
+    ask: copy('Is this what you meant?', 'क्या आप यही कहना चाहते थे?'),
     unsure: copy('Still unsure', 'अभी स्पष्ट नहीं है'),
     checked: copy('Message checked', 'संदेश की जाँच हुई'),
     immediate: copy('For the person beside me', 'मेरे पास बैठे व्यक्ति के लिए'),
@@ -116,7 +116,10 @@ export function MessageView({ ui }: { ui: Session }) {
             'Wait for the agreed signal. Choose “Not sure” if the response is unclear.',
             'तय इशारे का इंतज़ार करें। इशारा स्पष्ट न हो तो “पता नहीं” चुनें।',
           )
-        : copy('After the listener repeats it, choose your answer.', 'साथी के दोहराने पर अपना जवाब चुनें।'),
+        : copy(
+            'Your turn. Wait for the listener to repeat it, then answer.',
+            'साथी के दोहराने पर अपना जवाब चुनें।',
+          ),
     unsure: copy(
       'Nothing was confirmed. Take a break, ask again or choose a different message.',
       'अभी पुष्टि नहीं हुई। ठहरें, फिर पूछें या कोई दूसरा संदेश चुनें।',
@@ -134,16 +137,14 @@ export function MessageView({ ui }: { ui: Session }) {
     <section className={'message ' + p.at} data-page={p.at}>
       <Practice ui={ui} />
       <div className="message-top">
-        <h1 tabIndex={-1}>
+        <h1 tabIndex={-1} aria-describedby="message-text message-instruction">
           {complete ? <CheckCheck aria-hidden /> : urgent ? <Hand aria-hidden /> : null}
           {heading}
         </h1>
-        {msg.kind === 'fixed' && (
-          <button className="plain" aria-pressed={flipped} onClick={flip}>
-            <RotateCw aria-hidden />
-            {flipped ? copy('Turn back', 'वापस घुमाएँ') : copy('Turn to listener', 'साथी की ओर घुमाएँ')}
-          </button>
-        )}
+        <button className="plain" aria-pressed={flipped} onClick={flip}>
+          <RotateCw aria-hidden />
+          {flipped ? copy('Turn back', 'वापस घुमाएँ') : copy('Turn to listener', 'साथी की ओर घुमाएँ')}
+        </button>
       </div>
       <div className={'readout' + (flipped ? ' flipped' : '')}>
         {msg.kind === 'fixed' ? (
@@ -152,21 +153,23 @@ export function MessageView({ ui }: { ui: Session }) {
             <div className="spoken">
               {[lang, other(lang)].map((l) => (
                 <div key={l} className="speech-line">
-                  <strong lang={l}>{spoken(msg, l)}</strong>
+                  <strong id={l === lang ? 'message-text' : undefined} lang={l}>
+                    {spoken(msg, l)}
+                  </strong>
                   <Play ui={ui} card={msg} language={l} />
                 </div>
               ))}
             </div>
           </>
         ) : (
-          <strong className="own" dir="auto">
+          <strong id="message-text" className="own" dir="auto">
             {msg.text}
           </strong>
         )}
       </div>
       <AudioError ui={ui} />
       <div className="instruction">
-        <p>{detail}</p>
+        <p id="message-instruction">{detail}</p>
         {s.mode === 'partner' && p.at === 'ask' && s.signal && (
           <p className="signal">{signals[s.signal][lang]}</p>
         )}
