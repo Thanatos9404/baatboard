@@ -4,6 +4,7 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { touch, partner, oneSwitch, offline } from '../tests/browser/journeys.mjs'
 import { privacy, unavailable, coldAudio } from '../tests/browser/privacy.mjs'
+import { changeRelease, upgrade } from '../tests/browser/upgrade.mjs'
 import { layout, accessibility } from '../tests/browser/access.mjs'
 import { canary, pathFor } from '../tests/browser/support.mjs'
 
@@ -19,6 +20,7 @@ const suites = {
   coldAudio,
   layout,
   accessibility,
+  upgrade,
 }
 const only = process.env.SCENARIOS?.split(',')
 if (only) for (const scenario of only) assert.ok(scenario in suites, 'Unknown scenario ' + scenario)
@@ -37,6 +39,7 @@ const barrier = {
         res.end('Test origin is unavailable')
         return
       }
+      if (changeRelease(fence, req, res)) return
       next()
     })
   },
@@ -57,7 +60,13 @@ async function run(engine) {
     console.log('Testing ' + engine + ' ' + browser.version() + ' at ' + origin)
     for (const [name, test] of Object.entries(suites)) {
       if (only && !only.includes(name)) continue
-      if (!server && name === 'unavailable') continue
+      if (
+        (!server && ['unavailable', 'upgrade'].includes(name)) ||
+        (name === 'upgrade' && engine !== 'chromium')
+      )
+        continue
+      fence.release = null
+      fence.mixed = 0
       fence.closed = false
       fence.denied = []
       fence.seen = []
