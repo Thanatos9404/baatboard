@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { alphabetNames, displayRow, printableKey, type Spelling } from './spelling'
+import { ownLimit } from './catalog'
 import {
   ArrowLeft,
   ArrowRight,
@@ -114,7 +116,18 @@ export function Setup({ ui }: { ui: Session }) {
 function optionName(option: Option, lang: Session['lang']) {
   if (option.kind === 'card') return option.card[lang][0]
   if (option.kind === 'command') return labels[option.name][lang]
-  return groupName[option.group][lang]
+  if (option.kind === 'group') return groupName[option.group][lang]
+  if (option.kind === 'alphabet') return alphabetNames[option.alphabet]
+  if (option.kind === 'row') return displayRow(option.text)
+  if (option.kind === 'letter') return printableKey(option.letter)
+  const copy = t(lang)
+  return {
+    back: copy('Back', 'वापस'),
+    erase: copy('Undo one', 'एक मिटाएँ'),
+    space: copy('Space', 'खाली जगह'),
+    show: copy('Show message', 'संदेश दिखाएँ'),
+    cancel: copy('Discard', 'सब हटाएँ'),
+  }[option.op]
 }
 
 export function SwitchBar({ ui }: { ui: Session }) {
@@ -158,24 +171,62 @@ export function SwitchBar({ ui }: { ui: Session }) {
   )
 }
 
+function Speller({ ui, page, target }: { ui: Session; page: Spelling; target: Option }) {
+  const { s, lang } = ui,
+    copy = t(lang)
+  const focus = optionName(target, lang)
+  return (
+    <div className="speller">
+      <div className="draft">
+        <strong dir="auto" data-draft>
+          {page.text || copy('Your words…', 'आपके शब्द…')}
+        </strong>
+        <span>
+          {page.text.length} / {ownLimit}
+        </span>
+      </div>
+      <div className="spell-focus" aria-live={s.mode === 'partner' ? 'polite' : 'off'}>
+        <strong>{focus}</strong>
+      </div>
+      <p>
+        {page.text.length === ownLimit
+          ? copy(
+              'Limit reached. Go back and show or edit the message.',
+              'सीमा पूरी हुई। वापस जाकर संदेश दिखाएँ या बदलें।',
+            )
+          : copy(
+              'Choose a set, then a row and a letter. Go back to change sets.',
+              'पहले समूह, फिर पंक्ति और अक्षर चुनें। समूह बदलने के लिए वापस जाएँ।',
+            )}
+      </p>
+    </div>
+  )
+}
+
 export function Scanner({ ui }: { ui: Session }) {
   const { lang, s, send } = ui,
     copy = t(lang),
     p = s.page
   const target = current(s),
     items = options(s)
-  if (!target || (p.at !== 'groups' && p.at !== 'items')) return null
+  if (!target || (p.at !== 'groups' && p.at !== 'items' && p.at !== 'spell')) return null
   const partner = s.mode === 'partner',
     top = p.at === 'groups'
   return (
     <section className="scanner" data-page={p.at}>
       <div className="scan-heading">
-        <h1 tabIndex={-1}>{top ? copy('Choose a group', 'समूह चुनें') : groupName[p.group][lang]}</h1>
+        <h1 tabIndex={-1}>
+          {top
+            ? copy('Choose a group', 'समूह चुनें')
+            : p.at === 'spell'
+              ? labels.spell[lang]
+              : groupName[p.group][lang]}
+        </h1>
         <span>
           {s.cursor + 1} / {items.length}
         </span>
       </div>
-      {p.hint && (
+      {'hint' in p && p.hint && (
         <p className="notice">
           <RotateCcw aria-hidden />
           {copy('Let’s try again.', 'फिर से कोशिश करें।')}
@@ -192,44 +243,74 @@ export function Scanner({ ui }: { ui: Session }) {
           </span>
         </div>
       )}
-      <div className="scan-hero" aria-live={partner ? 'polite' : 'off'} aria-atomic="true">
-        {target.kind === 'group' ? (
-          <>
-            <div className="group-icon">
-              <GroupIcon group={target.group} />
-              <PairText lang={lang} {...groupName[target.group]} />
-            </div>
-            <div className="group-preview">
-              {cardsIn(target.group).map((c) => (
-                <div key={c.id}>
-                  <Pictogram card={c} />
-                  <span>{c[lang][0]}</span>
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="choice-hero">
-              <ScanFace option={target} lang={lang} />
-            </div>
-            {target.kind === 'card' && partner && (
-              <div className="sample-voice">
-                <Play ui={ui} card={target.card} language={lang} />
-                <Play ui={ui} card={target.card} language={other(lang)} />
+      {p.at === 'spell' ? (
+        <Speller page={p} ui={ui} target={target} />
+      ) : (
+        <div className="scan-hero" aria-live={partner ? 'polite' : 'off'} aria-atomic="true">
+          {target.kind === 'group' ? (
+            <>
+              <div className="group-icon">
+                <GroupIcon group={target.group} />
+                <PairText lang={lang} {...groupName[target.group]} />
               </div>
-            )}
-          </>
+              <div className="group-preview">
+                {cardsIn(target.group).map((c) => (
+                  <div key={c.id}>
+                    <Pictogram card={c} />
+                    <span>{c[lang][0]}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="choice-hero">
+                <ScanFace option={target} lang={lang} />
+              </div>
+              {target.kind === 'card' && partner && (
+                <div className="sample-voice">
+                  <Play ui={ui} card={target.card} language={lang} />
+                  <Play ui={ui} card={target.card} language={other(lang)} />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+      <AudioError ui={ui} />
+      <div
+        className="sequence"
+        aria-label={
+          partner ? copy('Move the highlight without choosing', 'बिना चुने विकल्प दिखाएँ') : undefined
+        }
+        role={partner ? 'group' : undefined}
+      >
+        {items.map((option, index) =>
+          partner ? (
+            <button
+              key={index}
+              className={s.cursor === index ? 'current' : ''}
+              aria-pressed={s.cursor === index}
+              data-point={index}
+              onClick={() => send({ type: 'point', index })}
+            >
+              {optionName(option, lang)}
+            </button>
+          ) : (
+            <span key={index} className={s.cursor === index ? 'current' : ''}>
+              {optionName(option, lang)}
+            </span>
+          ),
         )}
       </div>
-      <AudioError ui={ui} />
-      <div className="sequence" aria-hidden>
-        {items.map((option, index) => (
-          <span key={index} className={s.cursor === index ? 'current' : ''}>
-            {optionName(option, lang)}
-          </span>
-        ))}
-      </div>
+      {ui.guarded && (
+        <p role="status" className="guard-hint">
+          {copy(
+            'Fast press ignored. Wait for a clear yes, then choose.',
+            'तुरंत फिर दबाने पर नहीं चुना गया। स्पष्ट हाँ का इंतज़ार करें और फिर चुनें।',
+          )}
+        </p>
+      )}
       {partner ? (
         <div className="partner-buttons">
           <button

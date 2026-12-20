@@ -11,6 +11,7 @@ import {
   ListRestart,
   Pointer,
 } from 'lucide-react'
+import { PenLine } from 'lucide-react'
 import { other, type Card, type Group, type Lang } from './catalog'
 import type { Option } from './exchange'
 import { labels } from './words'
@@ -73,7 +74,7 @@ export function GroupIcon({ group }: { group: Group }) {
 }
 export function ScanFace({ option, lang }: { option: Option; lang: Lang }) {
   if (option.kind === 'command') {
-    const Icon = option.name === 'end' ? Pointer : ListRestart
+    const Icon = option.name === 'end' ? Pointer : option.name === 'spell' ? PenLine : ListRestart
     return (
       <>
         <Icon aria-hidden />

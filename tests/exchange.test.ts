@@ -31,7 +31,13 @@ function select(s: Exchange, target: string) {
     const option = current(s)
     assert.ok(option)
     const name =
-      option.kind === 'command' ? option.name : option.kind === 'card' ? option.card.id : option.group
+      option.kind === 'command'
+        ? option.name
+        : option.kind === 'card'
+          ? option.card.id
+          : option.kind === 'group'
+            ? option.group
+            : null
     if (name === target) return step(s, pick)
     s = step(s, s.mode === 'switch' ? tick : next)
   }
@@ -126,7 +132,12 @@ test('typed words stay verbatim, bounded and never become a command', () => {
   const q = step(a, cmd('check'))
   assert.deepEqual(step(q, cmd('accept')).page, { at: 'checked', msg: { kind: 'own', text } })
   assert.deepEqual(step(q, cmd('clear')), fresh())
-  assert.equal(JSON.stringify(step(q, cmd('correct'))).includes(text), false)
+  const retry = step(q, cmd('correct'))
+  assert.ok(retry.page.at === 'board' && retry.page.draft === text)
+  const erase = step(retry, { type: 'editDraft', text: '' })
+  assert.ok(erase.page.at === 'board' && erase.page.draft === '')
+  const left = step(retry, { type: 'tab', tab: 'needs' })
+  assert.ok(left.page.at === 'board' && !left.page.draft)
   assert.equal(step(a, tap('pain')), a)
 })
 test('practice uses the same transitions and requires an explicit repair to finish', () => {

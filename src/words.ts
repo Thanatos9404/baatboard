@@ -20,6 +20,7 @@ export const labels: Pairs<Command> = {
   clear: { en: 'Clear message', hi: 'संदेश हटाएँ' },
   again: { en: 'Ask again', hi: 'फिर पूछें' },
   back: { en: 'All groups', hi: 'सभी समूह' },
+  spell: { en: 'Spell a message', hi: 'अक्षर चुनें' },
   end: { en: 'Back to touch', hi: 'छूकर चुनें' },
   'speak-en': { en: 'Play English', hi: 'अंग्रेज़ी में सुनें' },
   'speak-hi': { en: 'Play Hindi', hi: 'हिन्दी में सुनें' },

@@ -1,4 +1,5 @@
 import { cardsIn, findCard, isImmediate, ownLimit, topics } from './catalog'
+import { enterSpelling, spellingOptions, spell, type Spelling, type SpellOp } from './spelling'
 import type { Card, Group, Message, Topic } from './catalog'
 
 export type Mode = 'touch' | 'partner' | 'switch'
@@ -8,7 +9,8 @@ export type Signal = 'nod' | 'eyes' | 'personal'
 type Hint = 'correction' | null
 export type Page =
   | { at: 'setup' }
-  | { at: 'board'; hint: Hint; write: boolean }
+  | { at: 'board'; hint: Hint; write: boolean; draft?: string }
+  | Spelling
   | { at: 'groups'; hint: Hint }
   | { at: 'items'; group: Group; hint: Hint }
   | { at: 'immediate'; msg: Card }
@@ -47,8 +49,12 @@ export type Command =
   | 'speak-hi'
   | 'pause'
   | 'end'
+  | 'spell'
 export type Option =
-  { kind: 'group'; group: Group } | { kind: 'card'; card: Card } | { kind: 'command'; name: Command }
+  | SpellOp
+  | { kind: 'group'; group: Group }
+  | { kind: 'card'; card: Card }
+  | { kind: 'command'; name: Command }
 
 export type Event =
   | { type: 'mode'; mode: Mode }
@@ -57,10 +63,12 @@ export type Event =
   | { type: 'practice' }
   | { type: 'leavePractice' }
   | { type: 'tab'; tab: Topic | 'write' }
+  | { type: 'editDraft'; text: string }
   | { type: 'own'; text: string }
   | { type: 'choose'; id: string }
   | { type: 'command'; name: Command }
   | { type: 'move'; step: -1 | 1 }
+  | { type: 'point'; index: number }
   | { type: 'pick' }
   | { type: 'tick' }
   | { type: 'pause' | 'resume' }
@@ -72,6 +80,7 @@ const groupOrder: Group[] = [...topics, 'quick']
 
 export function controls(page: Page): Command[] {
   switch (page.at) {
+    case 'spell':
     case 'board':
     case 'setup':
     case 'items':
@@ -97,9 +106,11 @@ export function options(s: Exchange): Option[] {
   const list: Option[] = []
   if (p.at === 'groups') {
     list.push(...groupOrder.map((group): Option => ({ kind: 'group', group })))
-    list.push(cmd('end'))
+    list.push(cmd('spell'), cmd('end'))
   } else if (p.at === 'items') {
     list.push(...cardsIn(p.group).map(item), cmd('back'))
+  } else if (p.at === 'spell') {
+    list.push(...spellingOptions(p))
   } else {
     list.push(...controls(p).map(cmd))
     if (s.mode === 'switch' && p.msg.kind === 'fixed') list.push(cmd('speak-en'), cmd('speak-hi'))
@@ -143,6 +154,7 @@ function offer(s: Exchange, msg: Message): Exchange {
 }
 function apply(s: Exchange, name: Command): Exchange {
   const p = s.page
+  if (name === 'spell' && p.at === 'groups') return goto(s, enterSpelling())
   if (name === 'end' && p.at === 'groups') return start('touch', s.speed)
   if (name === 'back' && p.at === 'items') return goto(s, { at: 'groups', hint: p.hint })
   if (!('msg' in p) || !controls(p).includes(name)) return s
@@ -159,10 +171,11 @@ function apply(s: Exchange, name: Command): Exchange {
       const hint = 'correction'
       if (s.mode === 'touch') {
         const stage = p.at === 'ask' && s.practice === 'reject' ? 'pillow' : null
-        return goto(s, { at: 'board', write: msg.kind === 'own', hint }, stage)
+        if (msg.kind === 'own') return goto(s, { at: 'board', write: true, draft: msg.text, hint })
+        return goto(s, { at: 'board', write: false, hint }, stage)
       }
       if (msg.kind === 'fixed') return goto(s, { at: 'items', group: msg.group, hint })
-      return reset(s)
+      return goto(s, enterSpelling(msg.text))
     }
     case 'accept':
       if (p.at === 'ask')
@@ -194,7 +207,7 @@ export function transition(s: Exchange, event: Event): Exchange {
       return {
         ...s,
         topic: event.tab === 'write' ? s.topic : event.tab,
-        page: { ...p, write: event.tab === 'write' },
+        page: event.tab === 'write' ? { ...p, write: true } : { at: 'board', hint: null, write: false },
         practice: event.tab === 'needs' ? s.practice : null,
       }
     case 'choose': {
@@ -204,6 +217,9 @@ export function transition(s: Exchange, event: Event): Exchange {
       if (p.at !== 'board' || (card.group !== 'quick' && (card.group !== s.topic || p.write))) return s
       return offer(s, card)
     }
+    case 'editDraft':
+      if (p.at !== 'board' || !p.write || event.text.length > ownLimit) return s
+      return { ...s, page: { ...p, draft: event.text } }
     case 'own':
       if (p.at !== 'board' || !p.write || event.text.length > ownLimit || !event.text.trim()) return s
       return offer(s, { kind: 'own', text: event.text })
@@ -222,6 +238,11 @@ export function transition(s: Exchange, event: Event): Exchange {
       const step = event.type === 'tick' ? 1 : event.step
       return n ? { ...s, cursor: (s.cursor + n + step) % n } : s
     }
+    case 'point':
+      if (s.mode !== 'partner' || s.paused || !Number.isInteger(event.index) || !options(s)[event.index])
+        return s
+      if (p.at !== 'groups' && p.at !== 'items' && p.at !== 'spell') return s
+      return { ...s, cursor: event.index }
     case 'pick': {
       if (s.paused) return s
       const option = current(s)
@@ -232,6 +253,12 @@ export function transition(s: Exchange, event: Event): Exchange {
       if (option.kind === 'command') {
         if (option.name === 'pause') return { ...s, paused: true }
         return apply(s, option.name)
+      }
+      if (p.at === 'spell' && option.kind !== 'group') {
+        const outcome = spell(p, option)
+        if (outcome === 'show') return offer(s, { kind: 'own', text: p.text })
+        if (outcome === 'cancel') return reset(s)
+        return goto(s, outcome)
       }
       return s
     }

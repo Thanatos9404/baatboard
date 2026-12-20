@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ArrowRight, CirclePlay, PenLine, X, RotateCcw, CheckCheck } from 'lucide-react'
 import { cardsIn, groupName, ownLimit, other, topics } from './catalog'
 import { CardFace, GroupIcon } from './Visuals'
@@ -81,7 +80,8 @@ export function Practice({ ui }: { ui: Session }) {
 }
 
 function Write({ ui }: { ui: Session }) {
-  const [text, setText] = useState('')
+  const text = ui.s.page.at === 'board' ? (ui.s.page.draft ?? '') : ''
+  const setText = (next: string) => ui.send({ type: 'editDraft', text: next })
   const { lang, send } = ui
   const copy = t(lang)
   return (

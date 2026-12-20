@@ -111,8 +111,8 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
         <li>
           <b>{copy('Partner. ', 'साथी के साथ। ')}</b>
           {copy(
-            'Agree on two signals. Show one option at a time and wait. Choose only on a clear yes.',
-            'दो इशारे तय करें। एक-एक करके विकल्प दिखाएँ और इंतज़ार करें। स्पष्ट हाँ पर ही चुनें।',
+            'Agree on two signals. Show one option at a time and wait. Tap a choice to highlight it. Select it only on a clear yes.',
+            'दो इशारे तय करें। एक-एक करके विकल्प दिखाएँ और इंतज़ार करें। छूकर विकल्प दिखाएँ। स्पष्ट हाँ पर ही चुनें।',
           )}
         </li>
         <li>
@@ -123,6 +123,13 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
           )}
         </li>
       </ul>
+      <h3>{copy('Spell a name', 'नाम के अक्षर चुनें')}</h3>
+      <p>
+        {copy(
+          'In Partner or One switch, choose Spell a message. Pick a set, then a row, then a letter. Back takes you to other sets such as Hindi vowel marks. Undo removes one key at a time. These words stay as written.',
+          'साथी या एक स्विच में अक्षर चुनें। पहले समूह, फिर पंक्ति और अक्षर चुनें। वापस जाकर मात्राएँ चुन सकते हैं। एक मिटाएँ से आखिरी अक्षर या मात्रा हटती है। शब्द वैसे ही दिखेंगे जैसे लिखे हैं।',
+        )}
+      </p>
       <h3>{copy('Repeat, then check', 'दोहराएँ और जाँचें')}</h3>
       <p>
         {copy(

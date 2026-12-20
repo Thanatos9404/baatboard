@@ -211,3 +211,35 @@
     font-weight: 550;
   }
 }
+
+@media print {
+  .paper-alphabet {
+    display: grid;
+    justify-content: stretch;
+    grid-template-columns: 1fr;
+    gap: 1mm;
+    border-radius: 2mm;
+    padding: 1.8mm 2.5mm;
+    font-size: 10.8pt;
+    line-height: 1.24;
+  }
+  .paper-alphabet > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .paper-alphabet b {
+    font-weight: 640;
+    word-spacing: 0.12em;
+  }
+  .paper-alphabet > div[lang='hi'] {
+    font-size: 11.2pt;
+    line-height: 1.43;
+  }
+  .paper-key {
+    margin-top: 2.75mm;
+  }
+  .paper-foot {
+    margin-top: 2.25mm;
+  }
+}

@@ -1,4 +1,5 @@
 import { cardsIn, groupName, topics } from './catalog'
+import { alphabets, displayRow } from './spelling'
 import { Brand, CardFace, PairText } from './Visuals'
 
 export function Paper() {
@@ -65,9 +66,24 @@ export function Paper() {
         </p>
       </div>
       <div className="paper-alphabet">
-        <b>A B C D E F G H I J K L M</b>
-        <b>N O P Q R S T U V W X Y Z</b>
-        <b>1 2 3 4 5 6 7 8 9 0</b>
+        <div>
+          {alphabets.latin.map((row) => (
+            <b key={row}>{displayRow(row)}</b>
+          ))}
+          {alphabets.digits.slice(0, 2).map((row) => (
+            <b key={row}>{displayRow(row)}</b>
+          ))}
+        </div>
+        <div lang="hi">
+          {alphabets.hindi.slice(0, 6).map((row) => (
+            <b key={row}>{displayRow(row)}</b>
+          ))}
+        </div>
+        <div lang="hi">
+          {[...alphabets.hindi.slice(6), ...alphabets.signs].map((row) => (
+            <b key={row}>{displayRow(row)}</b>
+          ))}
+        </div>
       </div>
       <div className="paper-foot">
         <span>

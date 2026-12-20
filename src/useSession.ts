@@ -73,18 +73,24 @@ export function useSession() {
   const send = useCallback(
     (event: Event) => {
       if (
-        event.type === 'command' &&
-        event.name === 'accept' &&
+        ((event.type === 'command' && event.name === 'accept') ||
+          (event.type === 'pick' && s.mode === 'partner')) &&
         !guard.current.attempt(performance.now(), 'tap')
       ) {
         setGuarded(true)
         return
       }
       setGuarded(false)
-      if (event.type === 'pause' || event.type === 'move' || event.type === 'pick') stop()
+      if (
+        event.type === 'pause' ||
+        event.type === 'point' ||
+        event.type === 'move' ||
+        event.type === 'pick'
+      )
+        stop()
       dispatch(event)
     },
-    [stop],
+    [stop, s.mode],
   )
 
   const hit = useCallback(
