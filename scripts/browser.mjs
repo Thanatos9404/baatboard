@@ -6,6 +6,7 @@ import { touch, partner, oneSwitch, offline } from '../tests/browser/journeys.mj
 import { privacy, unavailable, coldAudio } from '../tests/browser/privacy.mjs'
 import { changeRelease, upgrade } from '../tests/browser/upgrade.mjs'
 import { layout, accessibility } from '../tests/browser/access.mjs'
+import { portable } from '../tests/browser/file.mjs'
 import { canary, pathFor } from '../tests/browser/support.mjs'
 
 const engines = { chromium, firefox, webkit }
@@ -21,6 +22,7 @@ const suites = {
   layout,
   accessibility,
   upgrade,
+  portable,
 }
 const only = process.env.SCENARIOS?.split(',')
 if (only) for (const scenario of only) assert.ok(scenario in suites, 'Unknown scenario ' + scenario)
@@ -61,7 +63,7 @@ async function run(engine) {
     for (const [name, test] of Object.entries(suites)) {
       if (only && !only.includes(name)) continue
       if (
-        (!server && ['unavailable', 'upgrade'].includes(name)) ||
+        (!server && ['unavailable', 'upgrade', 'portable'].includes(name)) ||
         (name === 'upgrade' && engine !== 'chromium')
       )
         continue

@@ -63,7 +63,7 @@ export async function privacy({ page: p, engine, context, origin, requests }) {
     assert.equal(url.search, '')
     assert.match(
       url.pathname,
-      /^\/(?:assets\/[a-zA-Z0-9._-]+|audio\.bin|art\/[a-z]+\.webp|[a-z0-9.-]+\.(?:png|webmanifest|svg|pdf))?$/,
+      /^\/(?:assets\/[a-zA-Z0-9._-]+|audio\.bin|art\/[a-z]+\.webp|[a-z0-9.-]+\.(?:png|webmanifest|svg|pdf|txt))?$/,
     )
   }
   assert.equal(persisted.keys.filter((k) => k.endsWith('/audio.bin')).length, 1)

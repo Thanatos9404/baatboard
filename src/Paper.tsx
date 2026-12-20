@@ -1,3 +1,4 @@
+import { asset } from './resource'
 import { cardsIn, groupName, topics } from './catalog'
 import { alphabets, displayRow } from './spelling'
 import { Brand, CardFace, PairText } from './Visuals'
@@ -13,7 +14,7 @@ export function Paper() {
         <PairText lang="en" en="Point, read back and check." hi="इशारा करें, दोहराएँ और जाँचें।" />
         <img
           className="paper-qr"
-          src="/board-qr.svg"
+          src={asset('/board-qr.svg')}
           width="192"
           height="192"
           alt="Scan to open BaatBoard"

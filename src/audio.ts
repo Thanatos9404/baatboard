@@ -1,3 +1,4 @@
+import { audioBytes } from './resource'
 declare const __AUDIO_INTEGRITY__: string
 export type AudioBank = Map<string, Blob>
 export function unpack(bytes: ArrayBuffer): AudioBank {
@@ -28,10 +29,8 @@ let loaded: AudioBank | undefined
 let pending: Promise<AudioBank> | undefined
 export function warmAudio() {
   if (!pending)
-    pending = fetch('/audio.bin', { credentials: 'omit' })
-      .then(async (response) => {
-        if (!response.ok) throw Error('Speech unavailable')
-        const bytes = await response.arrayBuffer()
+    pending = audioBytes()
+      .then(async (bytes) => {
         const hash = await crypto.subtle.digest('SHA-256', bytes)
         const digest = 'sha256-' + btoa(String.fromCharCode(...new Uint8Array(hash)))
         if (digest !== __AUDIO_INTEGRITY__) throw Error('Recordings from a different build')

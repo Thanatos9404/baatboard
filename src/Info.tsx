@@ -14,6 +14,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react'
+import { asset } from './resource'
 import type { Status } from './useOffline'
 import type { Session } from './useSession'
 import { t } from './words'
@@ -21,6 +22,7 @@ import { t } from './words'
 export function Offline({ ui, status }: { ui: Session; status: Status }) {
   const copy = t(ui.lang)
   const line = {
+    portable: copy('Offline file', 'ऑफ़लाइन फ़ाइल'),
     ready: copy('Ready offline', 'ऑफ़लाइन तैयार'),
     offline: copy('Working offline', 'ऑफ़लाइन चल रहा है'),
     checking: copy('Preparing offline use…', 'ऑफ़लाइन तैयारी…'),
@@ -30,7 +32,7 @@ export function Offline({ ui, status }: { ui: Session; status: Status }) {
   const Icon =
     status === 'checking'
       ? Loader
-      : status === 'ready'
+      : status === 'ready' || status === 'portable'
         ? ShieldCheck
         : status === 'offline'
           ? WifiOff
@@ -52,7 +54,7 @@ export function Companion({ ui }: { ui: Session }) {
       <div className="companion-inner">
         <img
           className="people-art"
-          src="/art/pair.webp"
+          src={asset('/art/pair.webp')}
           alt=""
           width="1536"
           height="1024"
@@ -139,15 +141,20 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
       </p>
       <h3>{copy('Keep a copy nearby', 'एक कॉपी पास रखें')}</h3>
       <p>
-        {status === 'update'
+        {status === 'portable'
           ? copy(
-              'Close all BaatBoard tabs and reopen online to get the new version.',
-              'नया संस्करण पाने के लिए सभी टैब बंद करें और इंटरनेट से जुड़कर फिर खोलें।',
+              'This file includes the board, voices and printable PDF. Open a fresh copy from the project to get updates.',
+              'इस फ़ाइल में बोर्ड, आवाज़ और पीडीएफ हैं। अपडेट के लिए प्रोजेक्ट से नई कॉपी लें।',
             )
-          : copy(
-              'Open once online. Wait for “Ready offline” and try reloading in airplane mode. In your browser menu, use Install or Add to Home Screen if available. Clearing site data removes the copy.',
-              'इंटरनेट से जुड़कर खोलें। “ऑफ़लाइन तैयार” दिखने के बाद फ़्लाइट मोड में फिर खोलकर देखें। ब्राउज़र में उपलब्ध हो तो होम स्क्रीन पर जोड़ें। साइट का डेटा हटाने पर कॉपी भी हट जाएगी।',
-            )}
+          : status === 'update'
+            ? copy(
+                'Close all BaatBoard tabs and reopen online to get the new version.',
+                'नया संस्करण पाने के लिए सभी टैब बंद करें और इंटरनेट से जुड़कर फिर खोलें।',
+              )
+            : copy(
+                'Open once online. Wait for “Ready offline” and try reloading in airplane mode. In your browser menu, use Install or Add to Home Screen if available. Clearing site data removes the copy.',
+                'इंटरनेट से जुड़कर खोलें। “ऑफ़लाइन तैयार” दिखने के बाद फ़्लाइट मोड में फिर खोलकर देखें। ब्राउज़र में उपलब्ध हो तो होम स्क्रीन पर जोड़ें। साइट का डेटा हटाने पर कॉपी भी हट जाएगी।',
+              )}
       </p>
       <p>
         {copy(
@@ -155,6 +162,17 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
           'ऑफ़लाइन कॉपी न मिले तो इंटरनेट से जुड़कर सामान्य ब्राउज़र में फिर खोलें या कागज़ वाला बोर्ड सहेजें।',
         )}
       </p>
+      {status !== 'portable' && (
+        <a
+          className="doc-link"
+          href="https://github.com/Thanatos9404/baatboard/releases/latest/download/BaatBoard.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Download aria-hidden />
+          {copy('Get the offline HTML file', 'ऑफ़लाइन एचटीएमएल फ़ाइल लें')}
+        </a>
+      )}
       <h3>{copy('Privacy and limits', 'गोपनीयता और सीमाएँ')}</h3>
       <p>
         {copy(
@@ -177,6 +195,11 @@ function Guide({ ui, status }: { ui: Session; status: Status }) {
         <BookOpen aria-hidden />
         {copy('Research, code and feedback', 'शोध, कोड और सुझाव')}
       </a>
+      <p>
+        <a className="doc-link" href={asset('/credits.txt')} download="BaatBoard-credits.txt">
+          {copy('Download credits', 'श्रेय डाउनलोड करें')}
+        </a>
+      </p>
     </>
   )
 }
@@ -204,7 +227,7 @@ function Share({ ui }: { ui: Session }) {
       </p>
       <img
         className="qr"
-        src="/board-qr.svg"
+        src={asset('/board-qr.svg')}
         width="192"
         height="192"
         alt={copy('Scan to open the board', 'बोर्ड खोलने के लिए स्कैन करें')}
@@ -256,7 +279,7 @@ function PrintHelp({ ui }: { ui: Session }) {
         )}
       </p>
       <div className="setup-actions">
-        <a className="action outline" href="/board.pdf" download="BaatBoard.pdf">
+        <a className="action outline" href={asset('/board.pdf')} download="BaatBoard.pdf">
           <Download aria-hidden />
           {copy('Save PDF', 'पीडीएफ सहेजें')}
         </a>

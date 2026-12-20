@@ -10,8 +10,9 @@ import {
   Zap,
   ListRestart,
   Pointer,
+  PenLine,
 } from 'lucide-react'
-import { PenLine } from 'lucide-react'
+import { asset } from './resource'
 import { other, type Card, type Group, type Lang } from './catalog'
 import type { Option } from './exchange'
 import { labels } from './words'
@@ -19,7 +20,7 @@ import { labels } from './words'
 export function Brand() {
   return (
     <div className="brand" lang="en">
-      <img src="/mark.svg" width="48" height="45" alt="" />
+      <img src={asset('/mark.svg')} width="48" height="45" alt="" />
       <span>BaatBoard</span>
     </div>
   )
@@ -42,7 +43,7 @@ export function Pictogram({ card }: { card: Card }) {
         height="1024"
         draggable="false"
         alt=""
-        src={'/art/' + card.group + '.webp'}
+        src={asset('/art/' + card.group + '.webp')}
         style={{
           left: -(card.position % 3) * 100 + '%',
           top: -Math.floor(card.position / 3) * 100 + '%',

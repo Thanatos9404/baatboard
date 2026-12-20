@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
 
-export type Status = 'checking' | 'ready' | 'offline' | 'unavailable' | 'update'
+import { portable } from './resource'
+export type Status = 'portable' | 'checking' | 'ready' | 'offline' | 'unavailable' | 'update'
 export function useOffline() {
   const [status, setStatus] = useState<Status>('checking')
   useEffect(() => {
+    if (portable) {
+      setStatus('portable')
+      return
+    }
     let live = true,
       request = 0
     const update = (value: Status) => {
