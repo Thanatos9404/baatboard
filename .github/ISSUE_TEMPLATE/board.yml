@@ -1,0 +1,45 @@
+name: Board feedback
+description: Report a problem with a button, language, recording or access mode using invented examples.
+title: "[Board] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public discussion.** Do not include a real conversation, names, contact details, health information, photographs, audio or medical records. This project cannot provide care or respond to urgent requests.
+  - type: dropdown
+    id: path
+    attributes:
+      label: Which part of the board?
+      options:
+        - Touch
+        - Partner
+        - One switch
+        - Language or illustration
+        - Print or offline
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: What were you trying to do?
+      description: Use an invented example, such as asking for a pillow.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what would have helped?
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Browser and device type, if relevant
+  - type: checkboxes
+    id: acknowledgement
+    attributes:
+      label: Public feedback
+      options:
+        - label: I have removed all personal information and real conversations.
+          required: true
