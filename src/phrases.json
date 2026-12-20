@@ -1,0 +1,263 @@
+{
+  "quick": [
+    {
+      "id": "yes",
+      "en": [
+        "Yes",
+        "Yes."
+      ],
+      "hi": [
+        "हाँ",
+        "जी हाँ।"
+      ]
+    },
+    {
+      "id": "no",
+      "en": [
+        "No",
+        "No."
+      ],
+      "hi": [
+        "नहीं",
+        "जी नहीं।"
+      ]
+    },
+    {
+      "id": "unsure",
+      "en": [
+        "Not sure",
+        "I'm not sure."
+      ],
+      "hi": [
+        "पता नहीं",
+        "मुझे ठीक से पता नहीं।"
+      ]
+    },
+    {
+      "id": "stop",
+      "en": [
+        "Stop",
+        "Please stop."
+      ],
+      "hi": [
+        "रुकिए",
+        "कृपया रुकिए।"
+      ]
+    },
+    {
+      "id": "help",
+      "en": [
+        "Help now",
+        "I need help now."
+      ],
+      "hi": [
+        "मदद चाहिए",
+        "मुझे अभी मदद चाहिए।"
+      ]
+    }
+  ],
+  "needs": [
+    {
+      "id": "pain",
+      "en": [
+        "Pain",
+        "I'm in pain."
+      ],
+      "hi": [
+        "दर्द",
+        "मुझे दर्द हो रहा है।"
+      ]
+    },
+    {
+      "id": "thirst",
+      "en": [
+        "Thirsty",
+        "I'm thirsty."
+      ],
+      "hi": [
+        "प्यास",
+        "मुझे प्यास लगी है।"
+      ]
+    },
+    {
+      "id": "toilet",
+      "en": [
+        "Toilet",
+        "I need to use the toilet."
+      ],
+      "hi": [
+        "शौचालय",
+        "मुझे शौचालय जाना है।"
+      ]
+    },
+    {
+      "id": "sit",
+      "en": [
+        "Sit up",
+        "Please help me sit up."
+      ],
+      "hi": [
+        "बैठना है",
+        "बैठने में मेरी मदद कीजिए।"
+      ]
+    },
+    {
+      "id": "blanket",
+      "en": [
+        "Blanket",
+        "I need a blanket."
+      ],
+      "hi": [
+        "कंबल",
+        "मुझे कंबल चाहिए।"
+      ]
+    },
+    {
+      "id": "pillow",
+      "en": [
+        "Pillow",
+        "I need a pillow."
+      ],
+      "hi": [
+        "तकिया",
+        "मुझे तकिया चाहिए।"
+      ]
+    }
+  ],
+  "feelings": [
+    {
+      "id": "cold",
+      "en": [
+        "Cold",
+        "I feel cold."
+      ],
+      "hi": [
+        "ठंड",
+        "मुझे ठंड लग रही है।"
+      ]
+    },
+    {
+      "id": "hot",
+      "en": [
+        "Hot",
+        "I feel hot."
+      ],
+      "hi": [
+        "गर्मी",
+        "मुझे गर्मी लग रही है।"
+      ]
+    },
+    {
+      "id": "scared",
+      "en": [
+        "Scared",
+        "I'm scared."
+      ],
+      "hi": [
+        "डर",
+        "मुझे डर लग रहा है।"
+      ]
+    },
+    {
+      "id": "tired",
+      "en": [
+        "Tired",
+        "I'm tired."
+      ],
+      "hi": [
+        "थकान",
+        "मुझे थकान हो रही है।"
+      ]
+    },
+    {
+      "id": "nausea",
+      "en": [
+        "Feel sick",
+        "I feel like throwing up."
+      ],
+      "hi": [
+        "उल्टी जैसा",
+        "मुझे उल्टी जैसा लग रहा है।"
+      ]
+    },
+    {
+      "id": "okay",
+      "en": [
+        "I'm okay",
+        "I feel okay."
+      ],
+      "hi": [
+        "ठीक हूँ",
+        "मैं ठीक हूँ।"
+      ]
+    }
+  ],
+  "people": [
+    {
+      "id": "stay",
+      "en": [
+        "Stay with me",
+        "Please stay with me."
+      ],
+      "hi": [
+        "पास रहिए",
+        "कृपया मेरे पास रहिए।"
+      ]
+    },
+    {
+      "id": "family",
+      "en": [
+        "Call family",
+        "Please call my family."
+      ],
+      "hi": [
+        "घर फ़ोन करें",
+        "मेरे घरवालों को फ़ोन कीजिए।"
+      ]
+    },
+    {
+      "id": "nurse",
+      "en": [
+        "Get a nurse",
+        "Please get a nurse."
+      ],
+      "hi": [
+        "नर्स बुलाएँ",
+        "कृपया नर्स को बुलाइए।"
+      ]
+    },
+    {
+      "id": "interpreter",
+      "en": [
+        "Interpreter",
+        "I need an interpreter."
+      ],
+      "hi": [
+        "दुभाषिया",
+        "मुझे दुभाषिया चाहिए।"
+      ]
+    },
+    {
+      "id": "repeat",
+      "en": [
+        "Say it again",
+        "Please say that again."
+      ],
+      "hi": [
+        "फिर कहिए",
+        "कृपया फिर से कहिए।"
+      ]
+    },
+    {
+      "id": "privacy",
+      "en": [
+        "Privacy",
+        "I need some privacy."
+      ],
+      "hi": [
+        "एकांत",
+        "मुझे थोड़ा एकांत चाहिए।"
+      ]
+    }
+  ]
+}
