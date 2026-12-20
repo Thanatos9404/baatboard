@@ -83,4 +83,4 @@ Codex helped build and test the board. One reproducible test runs 100,000 action
 
 Screens were captured in Playwright Chromium, including a genuine reload with the network disabled. The three spoken board phrases come from the [shipped recordings](audio.md). Narration was synthesized locally with the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voice `am_michael`. The cut uses the project's [illustrations](art.md), DM Sans, Noto Sans Devanagari and FFmpeg. There are no patient images or recordings.
 
-[English captions](../public/demo/en.vtt) · [हिन्दी कैप्शन](../public/demo/hi.vtt) · [Practice handout](try-together.pdf). The video and caption files are separate from the offline download so a person opening the board never needs to fetch the film.
+[English captions](../public/demo/en.vtt) · [हिन्दी कैप्शन](../public/demo/hi.vtt) · [Practice handout](try-together.pdf). The web version offers a 720p H.264 constrained baseline stream and a VP9 alternative. The release MP4 is the original 1080p cut. The video and caption files are separate from the offline download so a person opening the board never needs to fetch the film.

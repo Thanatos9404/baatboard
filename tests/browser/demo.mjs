@@ -41,7 +41,7 @@ export async function walkthrough({ page: p, origin, requests }) {
       () => {
         const v = document.querySelector('video')
         const lang = Array.from(v.textTracks).find((t) => t.language === 'hi')
-        return v.currentTime > 1 && lang?.cues?.length === 30
+        return v.currentTime > 2 && lang?.cues?.length === 30 && lang.activeCues.length > 0
       },
       null,
       { timeout: 16000 },
@@ -74,13 +74,16 @@ export async function walkthrough({ page: p, origin, requests }) {
       }
     })
     throw Error(
-      'Expected playback beyond one second with 30 Hindi captions. ' + JSON.stringify({ info, other }),
+      'Expected playback beyond two seconds with 30 Hindi captions and a visible cue. ' +
+        JSON.stringify({ info, other }),
     )
   }
   const result = await video.evaluate((v) => {
     v.pause()
     return {
       seconds: v.duration,
+      played: v.currentTime,
+      soundEnabled: !v.muted && v.volume > 0,
       width: v.videoWidth,
       height: v.videoHeight,
       cssWidth: Math.floor(v.getBoundingClientRect().width),
@@ -91,6 +94,7 @@ export async function walkthrough({ page: p, origin, requests }) {
   // video (288px in this viewport). Check playback at the displayed size.
   assert.ok(result.width >= result.cssWidth && result.cssWidth >= 280, JSON.stringify(result))
   assert.ok(Math.abs(result.width / result.height - 16 / 9) < 0.025, JSON.stringify(result))
+  assert.equal(result.soundEnabled, true)
   assert.ok(Math.abs(result.seconds - 87) < 0.4)
   // Release native media and pending range requests before closing the engine.
   await video.evaluate((v) => {
